@@ -1,0 +1,38 @@
+# All randomness flows from this seed.
+seed: 20261214
+
+dataset:
+  hf_id: auren-research/astraea-unified-threat
+  revision: null          # TO PIN: commit sha recorded by download.py on first download
+  # Column names are TO VERIFY against the parquet schema on first download.
+  columns:
+    text: text
+    label: label
+    task: task
+    log_type: log_type
+
+window:
+  min_lines: 4
+  max_lines: 8
+  class_mix: {benign: 0.4, malicious: 0.4, insufficient_evidence: 0.2}
+  decoy_redaction_rate: 0.8   # share of windows (all classes) that also get a redaction token
+
+redate:
+  start: "2023-01-01"
+  end: "2025-06-30"
+
+split:
+  ood_holdout_sources: [iam, kubernetes]   # TO VERIFY against log_type values
+  dev_frac: 0.10
+  test_frac: 0.20
+
+sizes:
+  train: 2000
+  dev: 300
+  test_id: 1000
+  test_ood: 1000
+  counterfactual_pairs: 300
+
+gate:
+  # every rule baseline must have macro-F1 at or below this on every frozen test set
+  max_rule_macro_f1: 0.40

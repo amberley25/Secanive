@@ -1,0 +1,9 @@
+SentinelAI
+Copyright 2026 Amberley Angarkar
+Code is licensed under the MIT License (see LICENSE).
+
+This product includes data derived from the Astraea Unified Threat Dataset
+(https://huggingface.co/datasets/auren-research/astraea-unified-threat),
+licensed under the Apache License, Version 2.0. The derived data was
+canonicalised and re-split; see docs/astraea_audit.md and docs/data_card.md.
+All training and evaluation data in this project is SYNTHETIC.

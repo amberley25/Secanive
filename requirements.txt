@@ -1,0 +1,11 @@
+# Data pipeline + evaluation (CPU). Pinned to versions tested in the cloud container.
+numpy==2.5.3
+pandas==3.0.5
+pyarrow==26.0.1
+PyYAML==6.0.3
+scikit-learn==1.10.0
+pytest==9.1.1
+# Download/publish (versions pinned when first installed with network access)
+# huggingface_hub
+# kaggle
+# Training (Kaggle GPU) is pinned separately in the notebook.
