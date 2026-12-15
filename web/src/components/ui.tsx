@@ -9,7 +9,7 @@ export function Card({ title, subtitle, actions, children, className, provenance
   title?: ReactNode; subtitle?: ReactNode; actions?: ReactNode; children: ReactNode; className?: string; provenance?: Provenance; pad?: boolean
 }) {
   return (
-    <section className={clsx('card fade-in flex flex-col', className)}>
+    <section className={clsx('card fade-in flex min-w-0 flex-col', className)}>
       {(title || actions || provenance) && (
         <header className="flex items-start justify-between gap-3 border-b border-line/70 px-5 py-3.5">
           <div className="min-w-0">

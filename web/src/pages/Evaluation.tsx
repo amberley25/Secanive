@@ -23,7 +23,7 @@ export default function Evaluation() {
       <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-5">
         <Async state={ev}>{e => <>{e.metrics.map(m => (
           <div key={m.id} className="card p-4">
-            <div className="flex items-center justify-between"><span className="label">{m.name}</span><ProvenanceBadge kind="pending" /></div>
+            <div className="flex flex-wrap items-center justify-between gap-1"><span className="label">{m.name}</span><ProvenanceBadge kind="pending" /></div>
             <div className="mt-2 text-[26px] font-semibold text-ink-3">—</div>
             <p className="mt-2 text-[11px] leading-relaxed text-ink-3">{m.desc}</p>
           </div>))}</>}</Async>

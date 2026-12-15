@@ -30,6 +30,13 @@ app.add_middleware(CORSMiddleware, allow_origins=list(settings.cors_origins), al
                    allow_headers=["*"])
 
 ds = DatasetService(settings)
+
+
+@app.on_event("startup")
+def _warm_cache() -> None:
+    """Pre-compute the slow demo-rule sweep in the background so the Dataset page opens fast."""
+    import threading
+    threading.Thread(target=lambda: _rule_sweep(), daemon=True).start()
 reg = Registry(settings)
 store = AnalysisStore(settings.db_path)
 
