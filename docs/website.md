@@ -18,7 +18,7 @@ src/sentinel/api/  (FastAPI)
   ├─ registry.py   models/registry.json, experiments/registry.json, results/<arm>/<split>.json
   ├─ db.py         analysis history: SQLite at var/sentinel.db (gitignored)
   └─ main.py       routes
-supabase/migrations/  Postgres + RLS version of the analyses table (not applied anywhere yet)
+supabase/migrations/  Postgres + RLS analyses table, applied to Supabase project "sentinelai" (2026-12-15)
 ```
 
 | Concern | Where | Committed? |
@@ -29,7 +29,7 @@ supabase/migrations/  Postgres + RLS version of the analyses table (not applied 
 | Frozen dataset | `data/frozen/` | yes, read-only in the app |
 | Model storage | `models/registry.json` (metadata); weights external, never committed | metadata only |
 | Experiment tracking | `experiments/registry.json` + `docs/experiment_log.md`; scores in `results/` | yes |
-| App database | `var/sentinel.db` (SQLite) or Supabase `public.analyses` | no |
+| App database | signed out: `var/sentinel.db` (SQLite); signed in: Supabase `public.analyses` (RLS, per user) | no |
 
 ### Why these choices
 - **FastAPI in the existing Python package**: the API reuses `sentinel.schema`, `sentinel.eval.parse`
@@ -40,9 +40,25 @@ supabase/migrations/  Postgres + RLS version of the analyses table (not applied 
 - **Demo analyzer reuses the dataset rules**: honest and explainable, but because those rules built
   the labels it agrees with them almost perfectly. That is not a benchmark and the UI says so.
 
+## Accounts and database (Supabase)
+
+- Project: `sentinelai` (ref `dwuqeobpzptygklklqjk`, region ap-south-1, free plan), created 2026-12-15 with the owner's approval.
+- Migration `supabase/migrations/20261215000000_analyses.sql` applied: `public.analyses` with RLS so a user can
+  select/insert/delete only rows where `user_id = auth.uid()`. Verified: an anonymous insert is refused
+  (`42501 row-level security`), anonymous reads return nothing; security advisor reports no issues.
+- Configure with a local, gitignored `.env`: `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` (see `.env.example`).
+  The browser gets these at runtime from `GET /api/config`; nothing is compiled into the bundle. No
+  service-role key is used anywhere, so the API cannot bypass RLS.
+- Flow: the web app signs in with Supabase Auth (email + password) and sends the user's access token to the API,
+  which forwards it to Supabase REST. Without a token the API uses the local SQLite store.
+- Sign-up sends a confirmation email. The link may redirect to Supabase's default Site URL
+  (localhost:3000) and show an error page there; the account is still confirmed. Return to the site and
+  sign in. To fix the redirect, set Site URL / Redirect URLs to `http://localhost:8000` in the Supabase
+  dashboard under Authentication, URL Configuration.
+
 ## Endpoints
 
-`GET /api/health · /api/status · /api/overview · /api/search?q=`
+`GET /api/health · /api/status · /api/config · /api/overview · /api/search?q=`
 `GET /api/datasets · /api/datasets/{id} · …/distributions · …/windows · …/windows/{wid} · …/storage · …/manifest · …/audit · …/history`
 `POST /api/datasets/{id}/verify` (recomputes sha256 + row counts)
 `POST /api/analyze` (JSON `{text}`) · `POST /api/analyze/upload` (multipart, .log .txt .jsonl .json .csv, ≤ 1 MB, ≤ 400 lines, UTF-8)
@@ -79,8 +95,8 @@ Nothing has been deployed. Options, cheapest first:
    (Caddy/nginx) mapping `/api` → uvicorn. Mount `data/frozen` read-only.
 2. **Split**: static `web/dist` on any static host with a `/api` rewrite to the API host
    (Render/Fly/Railway running `uvicorn sentinel.api.main:app --host 0.0.0.0`). Set `SENTINEL_CORS_ORIGINS`.
-3. **Supabase**: create a project, apply `supabase/migrations/*.sql`, add Supabase Auth in the web app with
-   the publishable key only. The service-role key must never reach the browser or Git.
+3. **Supabase** is already set up (above). For a hosted deployment, add the deployed URL to Supabase Auth's
+   Redirect URLs and set `SUPABASE_URL` / `SUPABASE_PUBLISHABLE_KEY` on the API host.
 
 Environment variables: `SENTINEL_DB_PATH`, `SENTINEL_CORS_ORIGINS`, `SENTINEL_MAX_UPLOAD_BYTES`,
 `SENTINEL_MAX_UPLOAD_LINES`, `SENTINEL_API_URL` (Vite proxy target). No secrets are required.
@@ -90,7 +106,7 @@ Environment variables: `SENTINEL_DB_PATH`, `SENTINEL_CORS_ORIGINS`, `SENTINEL_MA
 | Suite | Command | Result |
 |---|---|---|
 | Existing data + leakage tests | `pytest` | 33 passed (unchanged) |
-| API tests (`tests/test_api.py`) | `pytest tests/test_api.py` | 18 passed |
+| API + Supabase store tests (`tests/test_api.py`, `tests/test_supabase_store.py`) | `pytest` | 24 passed |
 | Frontend unit/component tests | `cd web && npm test` | 7 passed |
 | Type check | `cd web && npx tsc -b` | clean |
 | Production build | `cd web && npm run build` | ok |
@@ -105,6 +121,5 @@ are byte-identical before and after the whole suite.
 ## Known issues / next steps
 - The demo-rule sweep flags 5 of 3,676 windows where Astraea "benign" context lines look malicious
   (`curl … | bash` in kubectl exec; an authorised red-team Mimikatz run). Data unchanged; worth a decision.
-- Analysis history is single-user until Supabase Auth is enabled.
 - Recharts makes the main bundle ~800 kB (234 kB gzipped); acceptable for a demo.
 - Model inference endpoint is a placeholder until an evaluated model exists.

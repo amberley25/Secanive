@@ -4,10 +4,16 @@ export class ApiError extends Error {
   constructor(public status: number, message: string) { super(message) }
 }
 
+let accessToken: string | null = null
+/** Set by the auth provider: signed-in requests use the user's Supabase history (row-level security). */
+export function setAccessToken(t: string | null) { accessToken = t }
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response
+  const headers = new Headers(init?.headers)
+  if (accessToken) headers.set('Authorization', `Bearer ${accessToken}`)
   try {
-    res = await fetch(`/api${path}`, init)
+    res = await fetch(`/api${path}`, { ...init, headers })
   } catch {
     throw new ApiError(0, 'Cannot reach the SentinelAI API. Is the backend running on port 8000?')
   }

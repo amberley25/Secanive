@@ -19,6 +19,9 @@ DS = "/api/datasets/astraea-sentinel-v1"
 def client(tmp_path_factory):
     import os
     os.environ["SENTINEL_DB_PATH"] = str(tmp_path_factory.mktemp("db") / "test.db")
+    os.environ["SENTINEL_NO_DOTENV"] = "1"
+    for k in ("SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY"):
+        os.environ.pop(k, None)
     import importlib
 
     import sentinel.api.main as main
@@ -154,3 +157,14 @@ def test_serves_built_site_with_spa_fallback(client):
     assert "SentinelAI" in client.get("/datasets").text
     assert client.get("/api/nope").status_code == 404
     assert client.get("/../pyproject.toml").status_code in (200, 404) and "setuptools" not in client.get("/../pyproject.toml").text
+
+
+
+def test_config_has_no_supabase_without_env(client):
+    assert client.get("/api/config").json() == {"supabase": None}
+    r = client.get("/api/analyses", headers={"Authorization": "Bearer x"})
+    assert r.status_code == 400
+
+
+def test_bad_analysis_id_is_404(client):
+    assert client.get("/api/analyses/not-a-uuid").status_code == 404

@@ -5,6 +5,7 @@ import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useApi } from '../lib/api'
 import type { Experiment, Family, Model, Page, WindowBrief } from '../lib/types'
 import { VerdictBadge } from './ui'
+import { AccountButton } from './Account'
 
 export const NAV = [
   { group: 'Operate', items: [
@@ -144,6 +145,7 @@ export default function Layout() {
             <span className="inline-flex items-center gap-1.5 rounded-full border border-violet/35 bg-violet/10 px-2.5 py-1 text-[11px] font-medium text-violet"><FlaskConical size={12} />Demo mode</span>
             <span className="rounded-full border border-line bg-surface-2 px-2.5 py-1 text-[11px] text-ink-3">dataset v1-frozen</span>
           </div>
+          <div className="ml-auto md:ml-0"><AccountButton /></div>
         </header>
         <main id="main" className="flex-1 px-4 py-6 md:px-8 md:py-8">
           <div className="mx-auto max-w-[1400px]"><Outlet /></div>

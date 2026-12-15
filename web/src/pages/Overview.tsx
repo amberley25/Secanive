@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { HBar, SERIES, Donut } from '../components/charts'
 import { Async, Card, EmptyState, PageHeader, ProvenanceBadge, Stat, StatusPill, Table, Td, VerdictBadge, VERDICT_COLOR, LoadingBlock, ErrorState } from '../components/ui'
 import { useApi } from '../lib/api'
+import { useAuth } from '../lib/auth'
 import { fmt, pct, splitLabel, when } from '../lib/format'
 import type { AnalysisRow, Evaluation, Experiment, Verdict } from '../lib/types'
 
@@ -17,7 +18,8 @@ interface OverviewData {
 }
 
 export default function Overview() {
-  const s = useApi<OverviewData>('/overview')
+  const auth = useAuth()
+  const s = useApi<OverviewData>(`/overview?v=${auth.version}`)
   const caps = useApi<{ capabilities: { id: string; name: string; state: string }[] }>('/status')
   const d = s.data
   return (
@@ -47,7 +49,7 @@ export default function Overview() {
         </div>
 
         <div className="mt-6 grid gap-6 xl:grid-cols-3">
-          <Card title="Recent security activity" subtitle="Your analyses (stored in the local database)" provenance="demo" className="xl:col-span-2" pad={false}
+          <Card title="Recent security activity" subtitle={auth.session ? "Your analyses (Supabase account)" : "Your analyses (local database)"} provenance="demo" className="xl:col-span-2" pad={false}
             actions={<Link to="/analyze" className="text-xs text-violet hover:underline">New analysis</Link>}>
             {d.analyses.recent.length === 0
               ? <div className="p-5"><EmptyState title="No analyses yet" icon={<FileSearch size={20} />}>Paste logs or upload a file on <Link className="text-violet" to="/analyze">Event Analysis</Link>. Results come from the demo analyzer and are labelled as such.</EmptyState></div>

@@ -5,6 +5,8 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { IndicatorChips, LogView } from '../components/LogLine'
 import { Card, Code, EmptyState, ErrorState, Notice, PageHeader, ProvenanceBadge, StatusPill, Table, Td, VerdictBadge } from '../components/ui'
 import { api, ApiError, useApi } from '../lib/api'
+import { useAuth } from '../lib/auth'
+import { StoreBadge } from '../components/Account'
 import { when } from '../lib/format'
 import type { AnalysisFull, AnalysisRow, WindowAnalysis } from '../lib/types'
 
@@ -30,7 +32,8 @@ export default function Analyze() {
   const [drag, setDrag] = useState(false)
   const input = useRef<HTMLInputElement>(null)
   const samples = useApi<{ label: string; window_id: string; text: string }[]>('/samples')
-  const history = useApi<AnalysisRow[]>('/analyses?limit=20')
+  const auth = useAuth()
+  const history = useApi<AnalysisRow[]>(`/analyses?limit=20&v=${auth.version}`)
 
   const openId = params.get('id')
   useEffect(() => {
@@ -110,7 +113,7 @@ export default function Analyze() {
         </div>
       </div>
 
-      <Card className="mt-6" title="Analysis history" subtitle="Stored in the local SQLite database (var/sentinel.db)" pad={false}>
+      <Card className="mt-6" title="Analysis history" subtitle={auth.session ? `Your Supabase account (${auth.session.user.email}) · only you can see these` : auth.enabled ? 'Local database on this machine · sign in to save to your account' : 'Local SQLite database (var/sentinel.db)'} pad={false}>
         {history.error ? <div className="p-5"><ErrorState error={history.error} onRetry={history.reload} /></div>
           : !history.data?.length ? <div className="p-5"><EmptyState title="No history yet" /></div>
           : <Table head={['When', 'Input', 'Lines', 'Windows', 'Verdict', 'Mode', '']}>
@@ -172,7 +175,7 @@ function ResultView({ r }: { r: AnalysisFull }) {
       </Card>
       <Card title="Structured output (model contract)" subtitle="Same JSON schema the trained model must produce">
         <Code>{JSON.stringify(w.output, null, 2)}</Code>
-        <p className="mt-2 text-xs text-ink-3">Analysis id <span className="mono">{r.id}</span> · <Link to="/about#contract" className="text-violet">about the contract</Link></p>
+        <p className="mt-2 text-xs text-ink-3"><StoreBadge store={(r as AnalysisFull & { store?: string }).store} /> · Analysis id <span className="mono">{r.id}</span> · <Link to="/about#contract" className="text-violet">about the contract</Link></p>
       </Card>
     </>
   )

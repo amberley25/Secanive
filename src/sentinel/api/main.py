@@ -5,7 +5,7 @@ from collections import Counter
 from functools import lru_cache
 from typing import Literal
 
-from fastapi import FastAPI, File, HTTPException, Query, UploadFile
+from fastapi import Depends, FastAPI, File, Header, HTTPException, Query, UploadFile
 from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
@@ -18,6 +18,7 @@ from .db import AnalysisStore
 from .indicators import extract, redactions
 from .registry import Registry
 from .settings import load_settings
+from .supabase_store import SupabaseError, SupabaseStore
 from .taxonomy import FAMILIES, family_meta, source_of
 
 ALLOWED_EXT = {".log", ".txt", ".jsonl", ".json", ".csv"}
@@ -38,7 +39,24 @@ def _warm_cache() -> None:
     import threading
     threading.Thread(target=lambda: _rule_sweep(), daemon=True).start()
 reg = Registry(settings)
-store = AnalysisStore(settings.db_path)
+local_store = AnalysisStore(settings.db_path)
+local_store.kind = "sqlite"  # type: ignore[attr-defined]
+
+
+def get_store(authorization: str | None = Header(None)):
+    """Signed-in Supabase user -> their Supabase history (RLS). Otherwise the local SQLite store."""
+    if authorization and authorization.lower().startswith("bearer "):
+        if not (settings.supabase_url and settings.supabase_publishable_key):
+            raise HTTPException(400, "Supabase is not configured on this server")
+        return SupabaseStore(settings.supabase_url, settings.supabase_publishable_key, authorization[7:].strip())
+    return local_store
+
+
+def _sb(fn):
+    try:
+        return fn()
+    except SupabaseError as e:
+        raise HTTPException(e.status, str(e)) from None
 
 
 def _ds(dataset_id: str) -> DatasetService:
@@ -61,8 +79,7 @@ def status() -> dict:
     return {
         "analyzer": {"mode": "demo", "id": analyzer.ANALYZER_ID, "model_available": any(m["status"] == "deployed" for m in models)},
         "training_enabled": False,
-        "database": {"kind": "sqlite", "path": str(settings.db_path.relative_to(settings.repo_root))
-                     if settings.db_path.is_relative_to(settings.repo_root) else "external"},
+        "database": {"local": "sqlite", "supabase_configured": bool(settings.supabase_url and settings.supabase_publishable_key)},
         "capabilities": [
             {"id": "dataset_metadata", "name": "Dataset metadata, manifest and integrity check", "state": "implemented"},
             {"id": "dataset_browser", "name": "Window search and evidence explorer", "state": "implemented"},
@@ -72,14 +89,24 @@ def status() -> dict:
             {"id": "models", "name": "Model laboratory", "state": "pending"},
             {"id": "training", "name": "Training and refinement runs", "state": "pending"},
             {"id": "evaluation", "name": "Evaluation scores", "state": "implemented" if ev["has_results"] else "pending"},
-            {"id": "auth", "name": "User accounts (Supabase Auth)", "state": "pending"},
+            {"id": "auth", "name": "User accounts + cloud history (Supabase)",
+             "state": "implemented" if settings.supabase_url and settings.supabase_publishable_key else "pending"},
         ],
     }
 
 
+@app.get("/api/config")
+def config() -> dict:
+    """Public runtime config for the browser. Only client-safe values (publishable key)."""
+    sb = None
+    if settings.supabase_url and settings.supabase_publishable_key:
+        sb = {"url": settings.supabase_url, "publishable_key": settings.supabase_publishable_key}
+    return {"supabase": sb}
+
+
 # ------------------------------------------------------------------ overview
 @app.get("/api/overview")
-def overview() -> dict:
+def overview(store=Depends(get_store)) -> dict:
     summ = ds.summary()
     dist = ds.distributions()
     exps = reg.experiments()["experiments"]
@@ -89,7 +116,7 @@ def overview() -> dict:
                                                                       for s in summ["splits"]],
                     "families": len(dist["families"]), "sources": len(dist["sources_all_lines"])},
         "threat_distribution": _category_counts(dist),
-        "analyses": {"counts": store.counts(), "recent": store.list(limit=8)},
+        "analyses": {"counts": _sb(store.counts), "recent": _sb(lambda: store.list(limit=8)), "store": store.kind},
         "evaluation": reg.evaluation(),
         "models": [{"id": m["id"], "arm": m["arm"], "name": m["name"], "status": m["status"]} for m in reg.models()["models"]],
         "experiments": exps[-6:],
@@ -202,11 +229,19 @@ def history(dataset_id: str) -> list[dict]:
 
 
 # ------------------------------------------------------------------ analysis
+def _uuid(aid: str) -> None:
+    import uuid
+    try:
+        uuid.UUID(aid)
+    except ValueError:
+        raise HTTPException(404, "analysis not found") from None
+
+
 class AnalyzeIn(BaseModel):
     text: str = Field(..., min_length=1, max_length=200_000)
 
 
-def _run(lines: list[str], kind: str, filename: str | None) -> dict:
+def _run(lines: list[str], kind: str, filename: str | None, store) -> dict:
     lines = [x for x in (y.rstrip("\r") for y in lines) if x.strip()]
     if not lines:
         raise HTTPException(422, "no non-empty log lines found")
@@ -218,18 +253,18 @@ def _run(lines: list[str], kind: str, filename: str | None) -> dict:
     wins = [analyzer.analyze_window(w) for w in analyzer.split_windows(lines)]
     order = {"malicious": 2, "insufficient_evidence": 1, "benign": 0}
     verdict = max((w["output"]["verdict"] for w in wins), key=order.__getitem__)
-    row = store.add(input_kind=kind, filename=filename, n_lines=len(lines), windows=wins, verdict=verdict,
-                    analyzer=analyzer.ANALYZER_ID, mode="demo")
-    return {**row, "windows": wins}
+    row = _sb(lambda: store.add(input_kind=kind, filename=filename, n_lines=len(lines), windows=wins,
+                                verdict=verdict, analyzer=analyzer.ANALYZER_ID, mode="demo"))
+    return {**row, "windows": wins, "store": store.kind}
 
 
 @app.post("/api/analyze")
-def analyze(body: AnalyzeIn) -> dict:
-    return _run(body.text.split("\n"), "paste", None)
+def analyze(body: AnalyzeIn, store=Depends(get_store)) -> dict:
+    return _run(body.text.split("\n"), "paste", None, store)
 
 
 @app.post("/api/analyze/upload")
-async def analyze_upload(file: UploadFile = File(...)) -> dict:
+async def analyze_upload(file: UploadFile = File(...), store=Depends(get_store)) -> dict:
     name = file.filename or "upload"
     ext = "." + name.rsplit(".", 1)[-1].lower() if "." in name else ""
     if ext not in ALLOWED_EXT:
@@ -256,25 +291,27 @@ async def analyze_upload(file: UploadFile = File(...)) -> dict:
                 raise HTTPException(422, f"line {i} is not valid JSON") from None
             out.append(obj.get("text") or obj.get("message") or json.dumps(obj) if isinstance(obj, dict) else str(obj))
         lines = out
-    return _run(lines, "upload", name)
+    return _run(lines, "upload", name, store)
 
 
 @app.get("/api/analyses")
-def analyses(limit: int = Query(50, ge=1, le=200), verdict: VerdictT | None = None) -> list[dict]:
-    return store.list(limit, verdict)
+def analyses(limit: int = Query(50, ge=1, le=200), verdict: VerdictT | None = None, store=Depends(get_store)) -> list[dict]:
+    return _sb(lambda: store.list(limit, verdict))
 
 
 @app.get("/api/analyses/{aid}")
-def analysis(aid: str) -> dict:
-    a = store.get(aid)
+def analysis(aid: str, store=Depends(get_store)) -> dict:
+    _uuid(aid)
+    a = _sb(lambda: store.get(aid))
     if not a:
         raise HTTPException(404, "analysis not found")
     return a
 
 
 @app.delete("/api/analyses/{aid}")
-def delete_analysis(aid: str) -> dict:
-    if not store.delete(aid):
+def delete_analysis(aid: str, store=Depends(get_store)) -> dict:
+    _uuid(aid)
+    if not _sb(lambda: store.delete(aid)):
         raise HTTPException(404, "analysis not found")
     return {"deleted": aid}
 
