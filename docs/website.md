@@ -66,6 +66,11 @@ scripts/dev.sh            # API on :8000, web on :5173 (Windows: .\scripts\dev.p
 
 Open http://localhost:5173. The frozen data is in Git, so no download is needed.
 
+**Python-only mode** (no Node; e.g. Windows with Smart App Control, which blocks Vite's unsigned
+native binaries): the built site is committed in `web/dist` and the API serves it.
+Run `scripts/serve.sh` or `.\scripts\serve.ps1` and open http://localhost:8000.
+Rebuild `web/dist` with `cd web && npm run build` after frontend changes.
+
 ## Deploy (when approved)
 
 Nothing has been deployed. Options, cheapest first:

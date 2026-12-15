@@ -20,5 +20,5 @@ __pycache__/
 # app runtime
 var/
 web/node_modules/
-web/dist/
+# web/dist is committed: a prebuilt site the API can serve where Node tooling is blocked
 *.tsbuildinfo

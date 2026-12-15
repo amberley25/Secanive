@@ -6,6 +6,7 @@ from functools import lru_cache
 from typing import Literal
 
 from fastapi import FastAPI, File, HTTPException, Query, UploadFile
+from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
@@ -345,3 +346,23 @@ def search(q: str = Query(..., min_length=1, max_length=200)) -> dict:
     exps = [e for e in reg.experiments()["experiments"] if ql in e["name"].lower() or ql in e["id"]]
     wins = ds.search(None, None, None, None, q, 1, 8)
     return {"families": fams[:8], "models": mods, "experiments": exps, "windows": wins}
+
+
+# ------------------------------------------------------------------ built web app (optional)
+# If web/dist exists (npm run build), serve it from the API so the whole site runs from one
+# Python process on http://localhost:8000. Unknown non-API paths fall back to index.html so
+# client-side routes such as /datasets work on reload.
+_DIST = (settings.repo_root / "web" / "dist").resolve()
+
+
+@app.get("/{path:path}", include_in_schema=False)
+def spa(path: str):
+    if path.startswith("api/") or path == "api":
+        raise HTTPException(404, "not found")
+    index = _DIST / "index.html"
+    if not index.exists():
+        raise HTTPException(404, "web app not built: run `npm run build` in web/, or use the Vite dev server on :5173")
+    target = (_DIST / path).resolve()
+    if path and target.is_file() and target.is_relative_to(_DIST):
+        return FileResponse(target)
+    return FileResponse(index)

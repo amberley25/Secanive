@@ -144,3 +144,13 @@ def test_demo_rules_agree_with_labels(client):
 def test_search(client):
     r = client.get("/api/search", params={"q": "T1003"}).json()
     assert {f["id"] for f in r["families"]} >= {"win_lsass_access", "edr_lsass_dump"}
+
+
+def test_serves_built_site_with_spa_fallback(client):
+    dist = ROOT / "web" / "dist" / "index.html"
+    if not dist.exists():
+        pytest.skip("web/dist not built")
+    assert "SentinelAI" in client.get("/").text
+    assert "SentinelAI" in client.get("/datasets").text
+    assert client.get("/api/nope").status_code == 404
+    assert client.get("/../pyproject.toml").status_code in (200, 404) and "setuptools" not in client.get("/../pyproject.toml").text
