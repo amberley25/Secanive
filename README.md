@@ -31,7 +31,7 @@ pip install -r requirements.txt
 pytest
 ```
 
-Pipeline scripts (`scripts/01_audit.py` … `06_report.py`) are added as each stage lands.
+Pipeline: `python scripts/00_download.py` (pinned Astraea revision) then `python scripts/02_build_splits.py` (audit-driven canonicalisation, twins, frozen splits, shortcut gate). See `docs/data_audit.md`.
 
 ## Secrets
 

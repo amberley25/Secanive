@@ -3,36 +3,41 @@ seed: 20261214
 
 dataset:
   hf_id: auren-research/astraea-unified-threat
-  revision: null          # TO PIN: commit sha recorded by download.py on first download
-  # Column names are TO VERIFY against the parquet schema on first download.
+  revision: 763ec1eb28c2df7b99e796244f1a57fc295be3dc   # pinned 2026-12-15 by scripts/00_download.py
+  files: [data/raw/train.parquet, data/raw/val.parquet]   # test.parquet is phishing email only
+  # Verified against the parquet schema on 2026-12-15.
   columns:
     text: text
-    label: label
-    task: task
+    label: is_malicious
+    task: label_type          # we keep label_type == log_classification
     log_type: log_type
+
+lines:
+  max_chars: 300              # applied to every line of every class
 
 window:
   min_lines: 4
   max_lines: 8
   class_mix: {benign: 0.4, malicious: 0.4, insufficient_evidence: 0.2}
-  decoy_redaction_rate: 0.8   # share of windows (all classes) that also get a redaction token
+  decoy_redaction_rate: 0.8   # share of windows (all classes) with a decoy redaction on a non-evidence line
 
 redate:
   start: "2023-01-01"
   end: "2025-06-30"
 
 split:
-  ood_holdout_sources: [iam, kubernetes]   # TO VERIFY against log_type values
+  # Held out entirely for the OOD test: evidence families and their benign log types.
+  ood_families: [edr_defender_tamper, edr_lsass_dump, edr_recon_cmd, k8s_list_secrets]
+  ood_log_types: [edr, kubernetes]
   dev_frac: 0.10
   test_frac: 0.20
 
 sizes:
   train: 2000
   dev: 300
-  test_id: 1000
-  test_ood: 1000
-  counterfactual_pairs: 300
+  test_id: 700
+  test_ood: 800
 
 gate:
-  # every rule baseline must have macro-F1 at or below this on every frozen test set
+  # every rule baseline and format probe must have macro-F1 at or below this on every frozen test set
   max_rule_macro_f1: 0.40

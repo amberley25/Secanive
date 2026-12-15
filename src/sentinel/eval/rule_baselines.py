@@ -41,3 +41,45 @@ def score_rules(windows: list[list[str]], labels: list[str]) -> dict[str, float]
         preds = [rule(w) for w in windows]
         out[name] = float(f1_score(labels, preds, labels=present, average="macro", zero_division=0))
     return out
+
+
+def fit_format_probes(train_windows: list[list[str]], train_labels: list[str]) -> dict[str, Callable[[list[str]], str]]:
+    """Shortcut probes fitted on TRAIN windows: can line format alone predict the verdict?
+
+    For each format feature (line header, key-set), learn the class distribution
+    of windows containing it. A test window is classified by its most
+    label-skewed feature. If these probes score well on a test set, the
+    pipeline leaks label information through line format.
+    """
+    from collections import Counter, defaultdict
+
+    from sentinel.data.lines import header, keyset
+
+    probes = {}
+    for name, feat in (("format_header", header), ("format_keyset", keyset)):
+        dist: dict[str, Counter] = defaultdict(Counter)
+        for w, y in zip(train_windows, train_labels):
+            for f in {feat(x) for x in w}:
+                dist[f][y] += 1
+        prior = Counter(train_labels).most_common(1)[0][0]
+
+        def rule(w: list[str], dist=dist, feat=feat, prior=prior) -> str:
+            best, best_skew = prior, 0.0
+            for f in {feat(x) for x in w}:
+                c = dist.get(f)
+                if not c:
+                    continue
+                lab, cnt = c.most_common(1)[0]
+                skew = cnt / sum(c.values())
+                if skew > best_skew:
+                    best, best_skew = lab, skew
+            return best
+
+        probes[name] = rule
+    return probes
+
+
+def score_with(rules: dict[str, Callable[[list[str]], str]], windows: list[list[str]], labels: list[str]) -> dict[str, float]:
+    present = sorted(set(labels))
+    return {name: float(f1_score(labels, [r(w) for w in windows], labels=present, average="macro", zero_division=0))
+            for name, r in rules.items()}

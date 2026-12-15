@@ -6,6 +6,7 @@ kaggle.json
 data/raw/
 data/interim/
 data/processed/
+!data/frozen/
 *.parquet
 # training artefacts
 checkpoints/

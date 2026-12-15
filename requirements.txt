@@ -6,6 +6,6 @@ PyYAML==6.0.3
 scikit-learn==1.10.0
 pytest==9.1.1
 # Download/publish (versions pinned when first installed with network access)
-# huggingface_hub
+huggingface_hub==2.7.0
 # kaggle
 # Training (Kaggle GPU) is pinned separately in the notebook.
