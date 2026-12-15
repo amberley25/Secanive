@@ -61,7 +61,7 @@ git clone https://github.com/amberley25/SentinelAI && cd SentinelAI
 git checkout claude/project-thread-osuclj
 pip install -r requirements.txt
 (cd web && npm ci)
-scripts/dev.sh            # API on :8000, web on :5173
+scripts/dev.sh            # API on :8000, web on :5173 (Windows: .\scripts\dev.ps1)
 ```
 
 Open http://localhost:5173. The frozen data is in Git, so no download is needed.
