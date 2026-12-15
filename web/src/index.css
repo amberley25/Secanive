@@ -1,0 +1,60 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/jetbrains-mono";
+
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-bg: #070b16;
+  --color-surface-1: #0b1121;
+  --color-surface-2: #10182c;
+  --color-surface-3: #16203a;
+  --color-line: #1c2741;
+  --color-line-strong: #2a3757;
+  --color-ink: #e7ebf4;
+  --color-ink-2: #a3aec4;
+  --color-ink-3: #6b7894;
+
+  --color-violet: #8b7cf6;
+  --color-blue: #4f8cff;
+  --color-cyan: #22d3ee;
+
+  --color-mal: #f26b6e;
+  --color-ins: #e3a33b;
+  --color-ben: #2fc6a1;
+  --color-pending: #7c8aa8;
+}
+
+:root { color-scheme: dark; }
+html, body, #root { height: 100%; }
+body {
+  @apply bg-bg text-ink font-sans antialiased;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11", "ss01";
+  background-image:
+    radial-gradient(1200px 600px at 85% -10%, rgb(79 140 255 / 0.08), transparent 60%),
+    radial-gradient(900px 500px at -10% 10%, rgb(139 124 246 / 0.08), transparent 60%);
+  background-attachment: fixed;
+}
+
+::selection { background: rgb(139 124 246 / 0.35); }
+* { scrollbar-width: thin; scrollbar-color: #2a3757 transparent; }
+
+@utility card {
+  @apply rounded-xl border border-line bg-surface-1/80 backdrop-blur-sm;
+  box-shadow: 0 1px 0 0 rgb(255 255 255 / 0.03) inset, 0 8px 24px -12px rgb(0 0 0 / 0.5);
+}
+@utility label { @apply text-[11px] font-medium uppercase tracking-[0.08em] text-ink-3; }
+@utility mono { @apply font-mono text-[12.5px]; }
+@utility focus-ring { @apply outline-none focus-visible:ring-2 focus-visible:ring-violet/60 focus-visible:ring-offset-2 focus-visible:ring-offset-bg; }
+@utility input {
+  @apply w-full rounded-lg border border-line bg-surface-2 px-3 py-2 text-sm text-ink placeholder:text-ink-3
+         focus:border-violet/60 focus:outline-none focus:ring-2 focus:ring-violet/20 transition;
+}
+@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition focus-ring disabled:opacity-50 disabled:cursor-not-allowed; }
+@utility btn-primary { @apply btn text-white bg-gradient-to-r from-violet to-blue hover:brightness-110 shadow-[0_6px_20px_-8px_rgb(139_124_246/0.7)]; }
+@utility btn-ghost { @apply btn text-ink-2 border border-line bg-surface-2 hover:bg-surface-3 hover:text-ink; }
+@utility skeleton { @apply animate-pulse rounded-md bg-surface-3/70; }
+.fade-in { animation: fade .25s ease-out both; }
+@keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .fade-in { animation: none; } .animate-pulse { animation: none; } }

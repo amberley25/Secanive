@@ -33,6 +33,12 @@ pytest
 
 Pipeline: `python scripts/00_download.py` (pinned Astraea revision) then `python scripts/02_build_splits.py` (audit-driven canonicalisation, twins, frozen splits, shortcut gate). See `docs/data_audit.md`.
 
+## Website
+
+A full web app (dataset management, evidence explorer, demo analyzer, model lab, experiments,
+evaluation) lives in `web/` (React) and `src/sentinel/api/` (FastAPI). Run `scripts/dev.sh` and open
+http://localhost:5173. See `docs/website.md`.
+
 ## Secrets
 
 Credentials are read from environment variables only (see `.env.example`).

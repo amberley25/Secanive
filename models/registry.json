@@ -1,0 +1,45 @@
+{
+  "_comment": "Metadata only. Weights are never committed. Status changes only when a real artifact exists and is evaluated.",
+  "updated": "2026-12-15",
+  "models": [
+    {
+      "id": "arm-a-base",
+      "arm": "A",
+      "name": "Base model (no fine-tuning)",
+      "base_model": "Qwen/Qwen3.5-0.8B",
+      "version": null,
+      "training": "none",
+      "status": "pending_evaluation",
+      "status_note": "Upstream weights exist on Hugging Face; not yet evaluated on SentinelAI test sets.",
+      "artifact": {"location": "external", "uri": "https://huggingface.co/Qwen/Qwen3.5-0.8B", "verified": false},
+      "config": {"prompt": "sentinel.schema.SYSTEM_PROMPT + USER_TEMPLATE (identical for all arms)", "decoding": "greedy (planned)"},
+      "deployment": "not_deployed"
+    },
+    {
+      "id": "arm-b-standard-sft",
+      "arm": "B",
+      "name": "Standard fine-tuned",
+      "base_model": "Qwen/Qwen3.5-0.8B",
+      "version": null,
+      "training": "LoRA SFT on data/frozen/train.jsonl as-is (planned)",
+      "status": "not_trained",
+      "status_note": "Training paused by project owner (2026-12-15). Awaiting approval gate G5.",
+      "artifact": null,
+      "config": {"method": "LoRA SFT (planned)", "train_rows": 2000, "hyperparameters": "pinned identical to arm C; to be recorded at run time"},
+      "deployment": "not_deployed"
+    },
+    {
+      "id": "arm-c-adaption-sft",
+      "arm": "C",
+      "name": "Adaption-refined fine-tuned",
+      "base_model": "Qwen/Qwen3.5-0.8B",
+      "version": null,
+      "training": "LoRA SFT on Adaption Adaptive Data refined train set, size-matched to arm B (planned)",
+      "status": "not_trained",
+      "status_note": "Requires Adaption credits (not approved). Awaiting gates G3/G4/G5.",
+      "artifact": null,
+      "config": {"method": "LoRA SFT (planned)", "train_rows": 2000, "refinement": "Adaption Adaptive Data (+ Blueprint rules, planned)", "hyperparameters": "pinned identical to arm B; to be recorded at run time"},
+      "deployment": "not_deployed"
+    }
+  ]
+}

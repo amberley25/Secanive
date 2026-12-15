@@ -1,0 +1,347 @@
+"""FastAPI application. Run: uvicorn sentinel.api.main:app --reload --port 8000"""
+from __future__ import annotations
+
+from collections import Counter
+from functools import lru_cache
+from typing import Literal
+
+from fastapi import FastAPI, File, HTTPException, Query, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, Field
+
+from sentinel.eval.parse import parse_output
+
+from . import analyzer
+from .dataset import DATASET_ID, SPLITS, DatasetService
+from .db import AnalysisStore
+from .indicators import extract, redactions
+from .registry import Registry
+from .settings import load_settings
+from .taxonomy import FAMILIES, family_meta, source_of
+
+ALLOWED_EXT = {".log", ".txt", ".jsonl", ".json", ".csv"}
+VerdictT = Literal["benign", "malicious", "insufficient_evidence"]
+
+settings = load_settings()
+app = FastAPI(title="SentinelAI API", version="0.1.0",
+              description="Evidence-aware security log triage. Demo analyzer only until a trained model exists.")
+app.add_middleware(CORSMiddleware, allow_origins=list(settings.cors_origins), allow_methods=["GET", "POST", "DELETE"],
+                   allow_headers=["*"])
+
+ds = DatasetService(settings)
+reg = Registry(settings)
+store = AnalysisStore(settings.db_path)
+
+
+def _ds(dataset_id: str) -> DatasetService:
+    if dataset_id != DATASET_ID:
+        raise HTTPException(404, f"unknown dataset {dataset_id!r}")
+    return ds
+
+
+# ------------------------------------------------------------------ status
+@app.get("/api/health")
+def health() -> dict:
+    return {"status": "ok", "frozen_data": (settings.frozen_dir / "manifest.json").exists()}
+
+
+@app.get("/api/status")
+def status() -> dict:
+    """Capability matrix: what is implemented, what is demo, what is pending."""
+    models = reg.models()["models"]
+    ev = reg.evaluation()
+    return {
+        "analyzer": {"mode": "demo", "id": analyzer.ANALYZER_ID, "model_available": any(m["status"] == "deployed" for m in models)},
+        "training_enabled": False,
+        "database": {"kind": "sqlite", "path": str(settings.db_path.relative_to(settings.repo_root))
+                     if settings.db_path.is_relative_to(settings.repo_root) else "external"},
+        "capabilities": [
+            {"id": "dataset_metadata", "name": "Dataset metadata, manifest and integrity check", "state": "implemented"},
+            {"id": "dataset_browser", "name": "Window search and evidence explorer", "state": "implemented"},
+            {"id": "analysis_history", "name": "Analysis history (local database)", "state": "implemented"},
+            {"id": "analyzer", "name": "Log analysis", "state": "demo"},
+            {"id": "threat_intel", "name": "Threat intelligence from dataset templates", "state": "implemented"},
+            {"id": "models", "name": "Model laboratory", "state": "pending"},
+            {"id": "training", "name": "Training and refinement runs", "state": "pending"},
+            {"id": "evaluation", "name": "Evaluation scores", "state": "implemented" if ev["has_results"] else "pending"},
+            {"id": "auth", "name": "User accounts (Supabase Auth)", "state": "pending"},
+        ],
+    }
+
+
+# ------------------------------------------------------------------ overview
+@app.get("/api/overview")
+def overview() -> dict:
+    summ = ds.summary()
+    dist = ds.distributions()
+    exps = reg.experiments()["experiments"]
+    return {
+        "dataset": {"id": summ["id"], "windows": summ["totals"]["windows"], "lines": summ["totals"]["lines"],
+                    "verdicts": summ["totals"]["verdicts"], "splits": [{"split": s["split"], "windows": s["windows"]}
+                                                                      for s in summ["splits"]],
+                    "families": len(dist["families"]), "sources": len(dist["sources_all_lines"])},
+        "threat_distribution": _category_counts(dist),
+        "analyses": {"counts": store.counts(), "recent": store.list(limit=8)},
+        "evaluation": reg.evaluation(),
+        "models": [{"id": m["id"], "arm": m["arm"], "name": m["name"], "status": m["status"]} for m in reg.models()["models"]],
+        "experiments": exps[-6:],
+        "history": ds.history()[:5],
+    }
+
+
+def _category_counts(dist: dict) -> list[dict]:
+    c: Counter = Counter()
+    for f in dist["families"]:
+        c[f["category"]] += f["malicious"] + f["insufficient_evidence"]
+    return [{"category": k, "windows": v} for k, v in c.most_common()]
+
+
+# ------------------------------------------------------------------ datasets
+@app.get("/api/datasets")
+def datasets() -> list[dict]:
+    s = ds.summary()
+    return [{"id": s["id"], "name": s["name"], "upstream": s["upstream"], "version": s["version"], "totals": s["totals"]}]
+
+
+@app.get("/api/datasets/{dataset_id}")
+def dataset(dataset_id: str) -> dict:
+    return _ds(dataset_id).summary()
+
+
+@app.get("/api/datasets/{dataset_id}/distributions")
+def distributions(dataset_id: str, split: str | None = Query(None)) -> dict:
+    if split and split not in SPLITS:
+        raise HTTPException(422, f"split must be one of {SPLITS}")
+    return _ds(dataset_id).distributions(split)
+
+
+@app.get("/api/datasets/{dataset_id}/windows")
+def windows(dataset_id: str, split: str | None = None, verdict: VerdictT | None = None, family: str | None = None,
+            source: str | None = None, q: str | None = Query(None, max_length=200),
+            page: int = Query(1, ge=1), page_size: int = Query(25, ge=1, le=100)) -> dict:
+    if split and split not in SPLITS:
+        raise HTTPException(422, f"split must be one of {SPLITS}")
+    return _ds(dataset_id).search(split, verdict, family, source, q, page, page_size)
+
+
+@app.get("/api/datasets/{dataset_id}/windows/{window_id}")
+def window(dataset_id: str, window_id: str) -> dict:
+    w = _ds(dataset_id).window(window_id)
+    if not w:
+        raise HTTPException(404, "window not found")
+    gold, errors = parse_output(w["target"], len(w["lines"]), w["lines"])
+    demo = analyzer.analyze_window(w["lines"])
+    return {
+        "window_id": w["window_id"], "split": w["split"], "family": family_meta(w["family"]),
+        "verdict": w["verdict"], "evidence_lines": w["evidence_lines"], "synthetic": w.get("synthetic", True),
+        "lines": [{"n": i, "text": x, "source": source_of(x), "indicators": extract(x), "redactions": redactions(x),
+                   "is_evidence": i in w["evidence_lines"]} for i, x in enumerate(w["lines"], start=1)],
+        "gold": gold.to_dict() if gold else None, "gold_contract_errors": errors,
+        "prompt": w["messages"],
+        "demo_analysis": {"verdict": demo["output"]["verdict"], "agrees_with_label": demo["output"]["verdict"] == w["verdict"],
+                          "rules_fired": demo["rules_fired"]},
+        "trace": {"special_line_id": w.get("special_line_id"), "benign_line_ids": w.get("benign_line_ids", []),
+                  "file": f"data/frozen/{w['split']}.jsonl", "manifest": "data/frozen/manifest.json"},
+    }
+
+
+@app.get("/api/datasets/{dataset_id}/storage")
+def storage(dataset_id: str) -> dict:
+    return _ds(dataset_id).storage()
+
+
+@app.get("/api/datasets/{dataset_id}/manifest")
+def manifest(dataset_id: str) -> dict:
+    m = _ds(dataset_id).manifest()
+    if m is None:
+        raise HTTPException(404, "manifest not found")
+    return m
+
+
+@app.post("/api/datasets/{dataset_id}/verify")
+def verify(dataset_id: str) -> dict:
+    return _ds(dataset_id).verify()
+
+
+@app.get("/api/datasets/{dataset_id}/audit")
+def audit(dataset_id: str) -> dict:
+    out = _ds(dataset_id).audit()
+    out["rule_sweep"] = _rule_sweep()
+    return out
+
+
+@lru_cache(maxsize=1)
+def _rule_sweep() -> dict:
+    """Run the demo rules over every frozen window; disagreements are data-quality leads, not errors."""
+    dis = []
+    n = 0
+    for w in ds.all_windows():
+        n += 1
+        r = analyzer.analyze_window(w["lines"])
+        if r["output"]["verdict"] != w["verdict"]:
+            dis.append({"window_id": w["window_id"], "label": w["verdict"], "demo": r["output"]["verdict"],
+                        "rules": [f.get("title") or f.get("rule") for f in r["rules_fired"]],
+                        "lines": [w["lines"][f["line"] - 1][:220] for f in r["rules_fired"]]})
+    return {"windows": n, "disagreements": dis,
+            "note": "The dataset rules built the labels, so agreement is expected. Disagreements come from the "
+                    "generic heuristics firing on Astraea lines labelled benign (e.g. 'curl ... | bash' in a "
+                    "kubectl exec, an authorised red-team Mimikatz run)."}
+
+
+@app.get("/api/datasets/{dataset_id}/history")
+def history(dataset_id: str) -> list[dict]:
+    return _ds(dataset_id).history()
+
+
+# ------------------------------------------------------------------ analysis
+class AnalyzeIn(BaseModel):
+    text: str = Field(..., min_length=1, max_length=200_000)
+
+
+def _run(lines: list[str], kind: str, filename: str | None) -> dict:
+    lines = [x for x in (y.rstrip("\r") for y in lines) if x.strip()]
+    if not lines:
+        raise HTTPException(422, "no non-empty log lines found")
+    if len(lines) > settings.max_upload_lines:
+        raise HTTPException(413, f"too many lines ({len(lines)}); the demo accepts at most {settings.max_upload_lines}")
+    too_long = [i for i, x in enumerate(lines, 1) if len(x) > 4000]
+    if too_long:
+        raise HTTPException(422, f"line {too_long[0]} is longer than 4000 characters")
+    wins = [analyzer.analyze_window(w) for w in analyzer.split_windows(lines)]
+    order = {"malicious": 2, "insufficient_evidence": 1, "benign": 0}
+    verdict = max((w["output"]["verdict"] for w in wins), key=order.__getitem__)
+    row = store.add(input_kind=kind, filename=filename, n_lines=len(lines), windows=wins, verdict=verdict,
+                    analyzer=analyzer.ANALYZER_ID, mode="demo")
+    return {**row, "windows": wins}
+
+
+@app.post("/api/analyze")
+def analyze(body: AnalyzeIn) -> dict:
+    return _run(body.text.split("\n"), "paste", None)
+
+
+@app.post("/api/analyze/upload")
+async def analyze_upload(file: UploadFile = File(...)) -> dict:
+    name = file.filename or "upload"
+    ext = "." + name.rsplit(".", 1)[-1].lower() if "." in name else ""
+    if ext not in ALLOWED_EXT:
+        raise HTTPException(415, f"unsupported file type {ext or '(none)'}; allowed: {', '.join(sorted(ALLOWED_EXT))}")
+    raw = await file.read(settings.max_upload_bytes + 1)
+    if len(raw) > settings.max_upload_bytes:
+        raise HTTPException(413, f"file larger than {settings.max_upload_bytes // 1000} KB")
+    if b"\x00" in raw[:4096]:
+        raise HTTPException(415, "file looks binary")
+    try:
+        text = raw.decode("utf-8")
+    except UnicodeDecodeError:
+        raise HTTPException(415, "file is not UTF-8 text") from None
+    lines = text.split("\n")
+    if ext == ".jsonl":
+        import json
+        out = []
+        for i, x in enumerate(lines, 1):
+            if not x.strip():
+                continue
+            try:
+                obj = json.loads(x)
+            except json.JSONDecodeError:
+                raise HTTPException(422, f"line {i} is not valid JSON") from None
+            out.append(obj.get("text") or obj.get("message") or json.dumps(obj) if isinstance(obj, dict) else str(obj))
+        lines = out
+    return _run(lines, "upload", name)
+
+
+@app.get("/api/analyses")
+def analyses(limit: int = Query(50, ge=1, le=200), verdict: VerdictT | None = None) -> list[dict]:
+    return store.list(limit, verdict)
+
+
+@app.get("/api/analyses/{aid}")
+def analysis(aid: str) -> dict:
+    a = store.get(aid)
+    if not a:
+        raise HTTPException(404, "analysis not found")
+    return a
+
+
+@app.delete("/api/analyses/{aid}")
+def delete_analysis(aid: str) -> dict:
+    if not store.delete(aid):
+        raise HTTPException(404, "analysis not found")
+    return {"deleted": aid}
+
+
+@app.get("/api/samples")
+def samples() -> list[dict]:
+    """One example window per verdict from the dev split, for the analyzer's 'try a sample' buttons."""
+    out, seen = [], set()
+    for w in ds.windows("dev") + ds.windows("test_ood"):
+        key = (w["verdict"], w["split"])
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append({"label": f"{w['verdict'].replace('_', ' ')} ({w['split']})", "window_id": w["window_id"],
+                    "verdict": w["verdict"], "text": "\n".join(w["lines"])})
+    return out
+
+
+# ------------------------------------------------------------------ threat intel
+@app.get("/api/threats")
+def threats(split: str | None = None) -> dict:
+    if split and split not in SPLITS:
+        raise HTTPException(422, f"split must be one of {SPLITS}")
+    dist = ds.distributions(split)
+    summaries = []
+    for f in dist["families"]:
+        ex = next((w for w in (ds.windows(split) if split else ds.all_windows())
+                   if w["family"] == f["id"] and w["verdict"] == "malicious"), None)
+        exr = next((w for w in (ds.windows(split) if split else ds.all_windows())
+                    if w["family"] == f["id"] and w["verdict"] == "insufficient_evidence"), None)
+        splits_present = sorted({w["split"] for w in ds.all_windows() if w["family"] == f["id"]})
+        summaries.append({
+            **f, "splits": splits_present,
+            "example_evidence": ex["lines"][ex["evidence_lines"][0] - 1] if ex else None,
+            "example_window": ex["window_id"] if ex else None,
+            "example_redacted": exr["lines"][exr["evidence_lines"][0] - 1] if exr else None,
+            "summary": (f"{f['malicious']} malicious, {f['insufficient_evidence']} insufficient-evidence and "
+                        f"{f['benign']} benign-twin windows. Decisive signal: {f.get('decisive')}. When those fields "
+                        "are not collected the correct answer is insufficient_evidence."),
+        })
+    return {"split": split or "all", "categories": _category_counts(dist), "families": summaries,
+            "timeline": dist["timeline"], "sources": dist["sources_evidence_lines"],
+            "note": "Derived from synthetic, re-dated dataset windows. Timelines reflect dataset construction, not real incidents.",
+            "mapping_note": "ATT&CK technique mapping is SentinelAI's own reading of each template.",
+            "families_known": len(FAMILIES)}
+
+
+# ------------------------------------------------------------------ models / experiments / eval
+@app.get("/api/models")
+def models() -> dict:
+    return reg.models()
+
+
+@app.get("/api/experiments")
+def experiments() -> dict:
+    return reg.experiments()
+
+
+@app.post("/api/experiments/{exp_id}/start")
+def start_experiment(exp_id: str) -> dict:
+    raise HTTPException(403, "Training and refinement cannot be started from the website (disabled by project policy).")
+
+
+@app.get("/api/evaluation")
+def evaluation() -> dict:
+    return reg.evaluation()
+
+
+# ------------------------------------------------------------------ search
+@app.get("/api/search")
+def search(q: str = Query(..., min_length=1, max_length=200)) -> dict:
+    ql = q.lower()
+    fams = [family_meta(f) for f in FAMILIES if ql in f or ql in FAMILIES[f]["title"].lower()
+            or ql in (FAMILIES[f]["technique"] or "").lower() or ql in FAMILIES[f]["category"].lower()]
+    mods = [m for m in reg.models()["models"] if ql in m["name"].lower() or ql in m["id"]]
+    exps = [e for e in reg.experiments()["experiments"] if ql in e["name"].lower() or ql in e["id"]]
+    wins = ds.search(None, None, None, None, q, 1, 8)
+    return {"families": fams[:8], "models": mods, "experiments": exps, "windows": wins}

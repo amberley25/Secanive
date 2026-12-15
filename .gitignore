@@ -17,3 +17,8 @@ __pycache__/
 *.egg-info/
 .pytest_cache/
 .venv/
+# app runtime
+var/
+web/node_modules/
+web/dist/
+*.tsbuildinfo
