@@ -1,0 +1,40 @@
+# Execution status
+
+Last updated: Wed 16 Dec 2026, 22:40 IST (17:10 UTC). Deadline: Thu 17 Dec 2026, 23:59 IST (about 25 h left).
+Branch: `claude/project-thread-t0qjv9`. Website work: PR #1 (`claude/project-thread-osuclj`), separate thread.
+
+## Model experiment (A base Qwen3.5-2B vs B LoRA fine-tune)
+
+| Item | Status |
+| --- | --- |
+| Prompt v2 (explicit JSON contract) for both arms | Done, tested (`docs/prompt_versions.md`) |
+| Evaluation harness `scripts/05_evaluate.py` | Done; smoke-tested on CPU |
+| Metrics `src/sentinel/eval/metrics.py`, report `scripts/07_report.py` | Done; tests pass; sanity check: gold answers score 100% |
+| Fallback-free LoRA trainer `scripts/06_train_lora.py` | Done; smoke-tested on CPU |
+| Kaggle bundle (private dataset `amberleya/sentinelai-eval-bundle`) | Uploaded |
+| Model mirror (private dataset `amberleya/qwen3-5-2b-hf-mirror`, HF rev 15852e8c) | Uploaded, mounts in notebooks |
+| GPU | 2 x T4 confirmed after phone verification (diagnostic notebook) |
+| Notebook A `amberleya/sentinelai-arm-a-eval` (private) | Running since 22:16 IST: dev check, then dev, test_id, test_ood |
+| Notebook B `amberleya/sentinelai-arm-b-train-eval` (private) | Running since 22:16 IST: LoRA training (2 epochs, r 16, lr 2e-4), then dev, test_id, test_ood |
+| Results | None yet |
+
+## Adaption
+
+| Capability | Status |
+| --- | --- |
+| Adaptive Data | Run once (20 credits). Rejected: 1/2,000 rows passed validation. Documented in `docs/adaptive_data_experiment.md`. No further runs (Amber). |
+| AutoScientist | Not run. No API price or estimate mode; price is shown only on the app's order summary. Recommended config recorded. Needs Amber's explicit approval before any run. |
+| Visualize | Train-only profile uploaded as Adaption dataset `ec7d7ba2…` (`sentinel_train_profile.csv`, 2,000 rows, no credits). Screenshots must be taken by Amber in the app. |
+| Credits | 1,230 remaining (20 used) |
+
+## Blockers and required user actions
+
+1. Visualize screenshots (Amber, in the Adaption app).
+2. Hugging Face token returns 401: fix before publishing (steps in the submission pack).
+3. Approvals needed later: making the Kaggle notebook public, publishing the HF model, posting on LinkedIn.
+
+## Next three actions
+
+1. Pull notebook A and B outputs when they finish; run `scripts/07_report.py`.
+2. Write README, methodology, model card from real results.
+3. Security/secret scan and full test run.
