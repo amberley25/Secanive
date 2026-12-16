@@ -16,9 +16,20 @@ from pathlib import Path
 BUNDLE = next(Path("/kaggle/input").rglob("jobs_a.json")).parent  # bundle root, wherever Kaggle mounts it
 WORK = Path("/kaggle/working")
 REPO = WORK / "repo"
-# Qwen3.5-2B (HF rev 15852e8c) from the private mirror dataset, so no internet is needed.
-_src = next(Path("/kaggle/input").rglob("SOURCE.txt"), None)
-MODEL = str(_src.parent) if _src else "Qwen/Qwen3.5-2B"
+# Qwen3.5-2B pinned to HF revision 15852e8c. Reading the safetensors lazily from the /kaggle/input mount
+# took 26 min per load, so copy the weights to local disk once: from Hugging Face if internet is on,
+# else from the private mirror dataset (same revision).
+REVISION = "15852e8c16360a2fea060d615a32b45270f8a8fc"
+LOCAL = WORK / "qwen3.5-2b"
+if not (LOCAL / "config.json").exists():
+    try:
+        from huggingface_hub import snapshot_download
+        snapshot_download("Qwen/Qwen3.5-2B", revision=REVISION, local_dir=str(LOCAL))
+    except Exception as e:
+        print("HF download failed, copying mirror:", e, flush=True)
+        _src = next(Path("/kaggle/input").rglob("SOURCE.txt"))
+        shutil.copytree(_src.parent, LOCAL, dirs_exist_ok=True)
+MODEL = str(LOCAL)
 print("model path:", MODEL, flush=True)
 
 if not REPO.exists():
@@ -37,7 +48,11 @@ def sh(cmd):
 
 # Kaggle's preinstalled transformers (5.20) and peft (0.21) support Qwen3.5. Optional fast kernels for
 # its linear-attention layers are tried only if internet is on; evaluation still works without them.
-subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--timeout", "20", "flash-linear-attention", "causal-conv1d"], cwd=REPO)
+# causal-conv1d is skipped: it compiles CUDA code (27 min on Kaggle) and its PyTorch fallback is cheap.
+# flash-linear-attention is pure Triton and installs in seconds. Kaggle's torchao 0.10 is too old for
+# peft 0.21 and crashes LoRA injection, so it is removed (nothing here uses it).
+subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--timeout", "20", "flash-linear-attention"], cwd=REPO)
+subprocess.run([sys.executable, "-m", "pip", "uninstall", "-y", "-q", "torchao"], cwd=REPO)
 import torch
 print("cuda:", torch.cuda.is_available(), torch.cuda.device_count(), flush=True)
 if not torch.cuda.is_available():
