@@ -149,3 +149,47 @@ def test_every_get_route_answers(client):
         assert client.get(p).status_code == 200, p
     ov = client.get("/api/overview").json()
     assert {m["arm"]: m["macro_f1"] for m in ov["models"]}["B"] == {"test_id": 1.0}
+
+
+class _StubModel:
+    """Stands in for a loaded model so the API path can be tested without weights."""
+    state, arm, model_id = "ready", "B", "stub"
+
+    def __init__(self, answer):
+        self.answer = answer
+
+    def info(self):
+        return {"state": "ready", "model": "stub", "adapter": True, "arm": "B"}
+
+    def generate(self, lines):
+        if self.answer is TimeoutError:
+            raise TimeoutError("model timed out after 1 s")
+        return self.answer(lines), 0.1
+
+
+def _with_live(stub):
+    import sentinel.api.main as main
+    old = main.live
+    main.live = stub
+    return main, old
+
+
+def test_live_model_valid_garbage_and_timeout(client):
+    logs = "a=1 user=bob action=login\nb=2 user=bob cmd=<not collected>"
+    good = lambda lines: json.dumps({"verdict": "insufficient_evidence", "evidence": [{"line": 2, "quote": "cmd=<not collected>"}],
+                                     "rationale": "decisive field missing", "missing_evidence": "the command"})
+    main, old = _with_live(_StubModel(good))
+    try:
+        r = client.post("/api/analyze", json={"text": logs, "analyzer": "model"}).json()
+        assert r["mode"] == "model" and r["saved"] is True and r["verdict"] == "insufficient_evidence"
+        w = r["windows"][0]
+        assert w["is_model_prediction"] and w["evidence_check"][0]["verified"] is True
+        main.live = _StubModel(lambda lines: "Sure! It's malicious.")
+        r = client.post("/api/analyze", json={"text": logs, "analyzer": "model"}).json()
+        assert r["saved"] is False and r["verdict"] is None and r["id"] is None
+        assert r["windows"][0]["output"] is None and r["windows"][0]["raw_output"] == "Sure! It's malicious."
+        main.live = _StubModel(TimeoutError)
+        resp = client.post("/api/analyze", json={"text": logs, "analyzer": "model"})
+        assert resp.status_code == 504
+    finally:
+        main.live = old

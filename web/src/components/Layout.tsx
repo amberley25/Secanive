@@ -39,7 +39,7 @@ function Brand() {
 }
 
 function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
-  const status = useApi<{ analyzer: { mode: string } }>('/status')
+  const status = useApi<{ analyzer: { mode: string }; live_model: { state: string; arm: string | null }; recorded_predictions: { arm: string; split: string }[] }>('/status')
   return (
     <nav aria-label="Main" className="flex h-full flex-col gap-6 px-3 py-5">
       <Brand />
@@ -69,7 +69,7 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
           <span className={clsx('h-2 w-2 rounded-full', status.error ? 'bg-mal' : status.data ? 'bg-ben shadow-[0_0_8px] shadow-ben' : 'bg-pending')} />
           {status.error ? 'API offline' : status.data ? 'API connected' : 'Connecting…'}
         </div>
-        <p className="mt-1 leading-relaxed text-ink-3">Analyzer: <span className="text-violet">demo rules</span>. Training disabled. Model results pending.</p>
+        <p className="mt-1 leading-relaxed text-ink-3">Live analyzer: <span className="text-violet">{status.data?.live_model.state === 'ready' ? `model (arm ${status.data.live_model.arm})` : 'demo rules'}</span>. Training disabled. {(() => { const t = (status.data?.recorded_predictions ?? []).filter(r => r.split !== 'dev'); return t.length ? `Recorded model results: ${[...new Set(t.map(r => r.arm))].join(', ')}.` : 'Model results pending.' })()}</p>
       </div>
     </nav>
   )
@@ -142,7 +142,7 @@ export default function Layout() {
           <button className="rounded-lg p-1.5 text-ink-2 hover:bg-surface-2 lg:hidden" aria-label="Open menu" onClick={() => setMobile(true)}><Menu size={19} /></button>
           <GlobalSearch />
           <div className="ml-auto hidden items-center gap-2 md:flex">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-violet/35 bg-violet/10 px-2.5 py-1 text-[11px] font-medium text-violet"><FlaskConical size={12} />Demo mode</span>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-violet/35 bg-violet/10 px-2.5 py-1 text-[11px] font-medium text-violet"><FlaskConical size={12} />Pasted logs: demo rules unless a model is loaded</span>
             <span className="rounded-full border border-line bg-surface-2 px-2.5 py-1 text-[11px] text-ink-3">dataset v1-frozen</span>
           </div>
           <div className="ml-auto md:ml-0"><AccountButton /></div>
