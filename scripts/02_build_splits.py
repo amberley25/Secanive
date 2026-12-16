@@ -128,7 +128,7 @@ def main() -> None:
                 f.write(json.dumps({
                     "window_id": x.window_id, "split": split, "family": x.source, "verdict": x.verdict,
                     "evidence_lines": x.evidence_lines, "lines": x.lines,
-                    "messages": build_messages(x.lines), "target": target_json(x),
+                    "messages": build_messages(x.lines, version="v1"), "target": target_json(x),
                     "special_line_id": x.malicious_line_id, "benign_line_ids": x.benign_line_ids,
                     "synthetic": True,
                 }, ensure_ascii=False) + "\n")

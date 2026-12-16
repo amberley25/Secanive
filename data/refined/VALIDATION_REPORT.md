@@ -1,5 +1,7 @@
 # Adaptive Data run 1: validation report (2026-12-16)
 
+> **Status: rejected for training (Amber, 2026-12-16).** Kept as a record only.
+
 - Input: Adaption dataset `3f56672c…` (2,000 rows from `data/frozen/train.jsonl`). Output dataset `4246475e-b247-4688-a4a9-f26c3174c2ce`, status succeeded, 2,000 rows.
 - Settings: prompt rephrase, dedup and reasoning traces off; length concise; Blueprint v1; no expansion or translation.
 - Credits: 1,250 before, 1,230 after (20 used, as quoted).
