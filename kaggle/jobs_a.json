@@ -1,0 +1,2 @@
+[{"kind": "eval", "arm": "A", "splits": ["dev"], "limit": 32, "batch_size": 16},
+ {"kind": "eval", "arm": "A", "splits": ["dev", "test_id", "test_ood"], "batch_size": 16}]

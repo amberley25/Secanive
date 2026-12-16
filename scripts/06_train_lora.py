@@ -22,7 +22,7 @@ from transformers import AutoTokenizer, get_cosine_schedule_with_warmup
 from sentinel.schema import SYSTEM_PROMPT
 
 RECIPE = {"lora_r": 16, "lora_alpha": 32, "lora_dropout": 0.05, "epochs": 2, "lr": 2e-4, "warmup_ratio": 0.03,
-          "micro_batch": 4, "grad_accum": 4, "max_len": 1024, "seed": 20261216,
+          "micro_batch": 2, "grad_accum": 8, "max_len": 1280, "seed": 20261216,
           "target_modules": ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]}
 
 
@@ -59,11 +59,11 @@ def main() -> None:
     model = None
     for cls in ("AutoModelForCausalLM", "AutoModelForImageTextToText"):
         try:
-            model = getattr(transformers, cls).from_pretrained(a.model, dtype=torch.float32)
+            model = getattr(transformers, cls).from_pretrained(a.model, dtype=torch.float16 if dev == "cuda" else torch.float32)
             break
         except (ValueError, KeyError):
             continue
-    model.to(dev)
+    model.to(dev)  # frozen base in fp16 on GPU; LoRA weights are kept in fp32 by peft
     model.gradient_checkpointing_enable()
     model.enable_input_require_grads()
     model = get_peft_model(model, LoraConfig(r=RECIPE["lora_r"], lora_alpha=RECIPE["lora_alpha"],

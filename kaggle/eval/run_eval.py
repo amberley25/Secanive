@@ -13,13 +13,17 @@ import subprocess
 import sys
 from pathlib import Path
 
-BUNDLE = next(Path("/kaggle/input").glob("*sentinelai-eval-bundle*"))
+BUNDLE = next(Path("/kaggle/input").rglob("jobs_a.json")).parent  # bundle root, wherever Kaggle mounts it
 WORK = Path("/kaggle/working")
 REPO = WORK / "repo"
 MODEL = "Qwen/Qwen3.5-2B"
 
 if not REPO.exists():
     shutil.copytree(BUNDLE, REPO)
+    for z in list(REPO.rglob("*.zip")):  # directories uploaded with --dir-mode zip
+        shutil.unpack_archive(z, z.with_suffix(""))
+        z.unlink()
+print(sorted(str(p.relative_to(REPO)) for p in REPO.rglob("*") if p.is_file())[:40], flush=True)
 env = dict(os.environ, PYTHONPATH=str(REPO / "src"))
 
 
@@ -33,7 +37,8 @@ sh([sys.executable, "-m", "pip", "install", "-q", "-U", "transformers>=5.27", "p
 subprocess.run([sys.executable, "-m", "pip", "install", "-q", "flash-linear-attention", "causal-conv1d"], cwd=REPO)
 sh(["nvidia-smi"])
 
-for job in json.loads((REPO / "jobs.json").read_text()):
+JOBS_FILE = "jobs_a.json"
+for job in json.loads((REPO / JOBS_FILE).read_text()):
     if job["kind"] == "train":
         sh([sys.executable, "scripts/06_train_lora.py", "--model", MODEL, "--train", job["train"],
             "--out", str(WORK / "adapters" / job["arm"])])
