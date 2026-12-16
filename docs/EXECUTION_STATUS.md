@@ -18,6 +18,10 @@ Branch: `claude/project-thread-t0qjv9`. Website work: PR #1 (`claude/project-thr
 | Notebook B `amberleya/sentinelai-arm-b-train-eval` (private) | Running since 22:16 IST: LoRA training (2 epochs, r 16, lr 2e-4), then dev, test_id, test_ood |
 | Results | None yet |
 
+## Application
+
+Recorded predictions plus labelled demo; live model only if SENTINEL_MODEL is set on the server; no hosted endpoint. Built on PR #1 (`claude/project-thread-osuclj`), which re-scores every recorded generation against `data/frozen` itself.
+
 ## Adaption
 
 | Capability | Status |
