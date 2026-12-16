@@ -46,3 +46,11 @@ def test_summary_and_cis():
     assert lo == hi == 1.0
     p = paired_bootstrap(bad, good, "macro_f1", n_boot=200)
     assert p["delta"] == 1.0 and p["p_le_0"] == 0.0
+
+
+def test_confident_wrong_and_invalid_counts():
+    rows = [row("w1", "insufficient_evidence", [2]), row("w2", "insufficient_evidence", [2]), row("w3", "benign", [])]
+    gens = [gen("malicious", [2], "evil.exe"), "garbage", gen("benign")]
+    s = summary([score_one(r, g) for r, g in zip(rows, gens)])
+    assert s["confident_wrong_on_insufficient"] == 0.5
+    assert s["invalid_outputs"] == 1 and abs(s["invalid_output_rate"] - 1 / 3) < 1e-9
