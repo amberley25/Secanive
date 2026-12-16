@@ -1,6 +1,6 @@
 # Execution status
 
-Last updated: Wed 16 Dec 2026, 23:50 IST (18:20 UTC). Deadline: Thu 17 Dec 2026, 23:59 IST (about 24 h left).
+Last updated: Thu 17 Dec 2026, 03:05 IST (21:35 UTC). Deadline: Thu 17 Dec 2026, 23:59 IST (about 21 h left).
 Branch: `claude/project-thread-t0qjv9`. Website work: PR #1 (`claude/project-thread-osuclj`), separate thread.
 
 ## Model experiment (A base Qwen3.5-2B vs B LoRA fine-tune)
@@ -15,8 +15,10 @@ Branch: `claude/project-thread-t0qjv9`. Website work: PR #1 (`claude/project-thr
 | Model mirror (private dataset `amberleya/qwen3-5-2b-hf-mirror`, HF rev 15852e8c) | Uploaded, mounts in notebooks |
 | GPU | 2 x T4 confirmed after phone verification (diagnostic notebook) |
 | Notebook A `amberleya/sentinelai-arm-a-eval` (private) | **Complete.** dev, test_id, test_ood predictions in `results/kaggle/A/` (pulled via a private dump notebook because kaggleusercontent.com is blocked from the container). test_id macro-F1 14.9 [12.0, 18.1], valid JSON 33.3% |
-| Notebook B `amberleya/sentinelai-arm-b-train-eval` (private) | Run 1 failed before training (Kaggle's torchao 0.10 breaks peft; 26-min lazy model load). Fixed, restarted 23:40 IST: LoRA training (2 epochs, r 16, lr 2e-4), then dev, test_id, test_ood |
-| Results | Arm A only: `results/RESULTS.md`, `results/summary.json` |
+| Notebook B `amberleya/sentinelai-arm-b-train-eval` (private) | **Complete** (run 5). Trained 2 epochs (250 steps, 82 min on T4), evaluated dev/test_id/test_ood. Outputs, train logs and adapter config in `results/kaggle/B/`. Adapter weights (43.7 MB per checkpoint) stay in the Kaggle notebook output |
+| Arm A baseline frozen | `results/baseline_A/` copy + SHA256SUMS (commit 2177656) |
+| Failure diagnostics | `scripts/08_diagnose.py` -> `results/diagnostics.md`: arm A failures are mostly instruction following (benign citing evidence 55%, truncation 10% on test_id) and judgement (217/240 malicious called benign) |
+| Results | A vs B: `results/RESULTS.md`, `results/summary.json`, interpretation `docs/results.md`. test_id macro-F1 14.9 -> 89.1; test_ood 11.1 -> 38.6; B misses every malicious window from attack families absent in training |
 
 ## Application
 
@@ -33,12 +35,12 @@ Recorded predictions plus labelled demo; live model only if SENTINEL_MODEL is se
 
 ## Blockers and required user actions
 
-1. Visualize screenshots (Amber, in the Adaption app).
+1. Visualize screenshots and AutoScientist price check (Amber, in the Adaption app): steps in project file `sentinelai/submission/actions_for_amber.md`.
 2. Hugging Face token returns 401: fix before publishing (steps in the submission pack).
 3. Approvals needed later: making the Kaggle notebook public, publishing the HF model, posting on LinkedIn.
 
 ## Next three actions
 
-1. Pull notebook A and B outputs when they finish; run `scripts/07_report.py`.
+1. Website thread: load arm B predictions; demo walkthrough.
 2. Write README, methodology, model card from real results.
 3. Security/secret scan and full test run.

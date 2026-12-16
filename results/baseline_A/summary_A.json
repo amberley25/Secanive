@@ -1,0 +1,303 @@
+{
+ "data_sha256": {
+  "dev": "d4a1cc3a17bde54632f41e564b28d35a25ca68b87410168f69111c85087a98c6",
+  "test_id": "88e2660999992b64457d903782373a61fd93daf200e99135f8ab7d30a695b6c9",
+  "test_ood": "e548859e1433b245d9a3a23d321fd8d5a3fabe066c460a3be19fde3ca1023a2b"
+ },
+ "arms": {
+  "A": {
+   "dev": {
+    "n": 234,
+    "macro_f1": 0.19373219373219372,
+    "per_class": {
+     "malicious": {
+      "precision": 0.9090909090909091,
+      "recall": 0.12658227848101267,
+      "f1": 0.2222222222222222,
+      "support": 79
+     },
+     "benign": {
+      "precision": 0.44871794871794873,
+      "recall": 0.29914529914529914,
+      "f1": 0.358974358974359,
+      "support": 117
+     },
+     "insufficient_evidence": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 38
+     }
+    },
+    "insufficient_precision": 0.0,
+    "insufficient_recall": 0.0,
+    "evidence_accuracy": 0.06837606837606838,
+    "quote_verbatim_rate": 0.9795918367346939,
+    "valid_json_rate": 0.3888888888888889,
+    "invalid_output_rate": 0.6111111111111112,
+    "invalid_outputs": 143,
+    "confident_wrong_on_insufficient": 0.5526315789473685,
+    "confusion": {
+     "malicious": {
+      "malicious": 10,
+      "benign": 23,
+      "insufficient_evidence": 0,
+      "invalid": 46
+     },
+     "benign": {
+      "malicious": 0,
+      "benign": 35,
+      "insufficient_evidence": 2,
+      "invalid": 80
+     },
+     "insufficient_evidence": {
+      "malicious": 1,
+      "benign": 20,
+      "insufficient_evidence": 0,
+      "invalid": 17
+     }
+    },
+    "ci95": {
+     "macro_f1": [
+      0.14363929146537843,
+      0.2422858415951877
+     ],
+     "evidence_accuracy": [
+      0.025210084033613446,
+      0.11965811965811966
+     ],
+     "valid_json_rate": [
+      0.32905982905982906,
+      0.452991452991453
+     ],
+     "insufficient_recall": [
+      0.0,
+      0.0
+     ],
+     "insufficient_precision": [
+      0.0,
+      0.0
+     ],
+     "confident_wrong_on_insufficient": [
+      0.3939393939393939,
+      0.7083333333333334
+     ],
+     "quote_verbatim_rate": [
+      0.9533333333333334,
+      1.0
+     ]
+    },
+    "run": {
+     "arm": "A",
+     "model": "/kaggle/input/qwen3-5-2b-hf-mirror",
+     "adapter": null,
+     "split": "dev",
+     "limit": null,
+     "data_sha256": "d4a1cc3a17bde54632f41e564b28d35a25ca68b87410168f69111c85087a98c6",
+     "dtype": "float16",
+     "decoding": "greedy",
+     "max_new_tokens": 384,
+     "seconds": 290.2,
+     "device": "Tesla T4",
+     "transformers": "5.20.2",
+     "torch": "2.11.0+cu130"
+    }
+   },
+   "test_id": {
+    "n": 642,
+    "macro_f1": 0.14944673382173382,
+    "per_class": {
+     "malicious": {
+      "precision": 0.5151515151515151,
+      "recall": 0.07083333333333333,
+      "f1": 0.12454212454212454,
+      "support": 240
+     },
+     "benign": {
+      "precision": 0.36,
+      "recall": 0.225,
+      "f1": 0.27692307692307694,
+      "support": 280
+     },
+     "insufficient_evidence": {
+      "precision": 0.5,
+      "recall": 0.02459016393442623,
+      "f1": 0.046875,
+      "support": 122
+     }
+    },
+    "insufficient_precision": 0.5,
+    "insufficient_recall": 0.02459016393442623,
+    "evidence_accuracy": 0.052486187845303865,
+    "quote_verbatim_rate": 0.9824561403508771,
+    "valid_json_rate": 0.3333333333333333,
+    "invalid_output_rate": 0.6666666666666666,
+    "invalid_outputs": 428,
+    "confident_wrong_on_insufficient": 0.3442622950819672,
+    "confusion": {
+     "malicious": {
+      "malicious": 17,
+      "benign": 78,
+      "insufficient_evidence": 2,
+      "invalid": 143
+     },
+     "benign": {
+      "malicious": 8,
+      "benign": 63,
+      "insufficient_evidence": 1,
+      "invalid": 208
+     },
+     "insufficient_evidence": {
+      "malicious": 8,
+      "benign": 34,
+      "insufficient_evidence": 3,
+      "invalid": 77
+     }
+    },
+    "ci95": {
+     "macro_f1": [
+      0.12034277769606827,
+      0.18075452854118887
+     ],
+     "evidence_accuracy": [
+      0.03064066852367688,
+      0.07671957671957672
+     ],
+     "valid_json_rate": [
+      0.29750778816199375,
+      0.3691588785046729
+     ],
+     "insufficient_recall": [
+      0.0,
+      0.05405405405405406
+     ],
+     "insufficient_precision": [
+      0.0,
+      1.0
+     ],
+     "confident_wrong_on_insufficient": [
+      0.26126126126126126,
+      0.42990654205607476
+     ],
+     "quote_verbatim_rate": [
+      0.9685230024213075,
+      0.9946808510638298
+     ]
+    },
+    "run": {
+     "arm": "A",
+     "model": "/kaggle/input/qwen3-5-2b-hf-mirror",
+     "adapter": null,
+     "split": "test_id",
+     "limit": null,
+     "data_sha256": "88e2660999992b64457d903782373a61fd93daf200e99135f8ab7d30a695b6c9",
+     "dtype": "float16",
+     "decoding": "greedy",
+     "max_new_tokens": 384,
+     "seconds": 937.2,
+     "device": "Tesla T4",
+     "transformers": "5.20.2",
+     "torch": "2.11.0+cu130"
+    }
+   },
+   "test_ood": {
+    "n": 800,
+    "macro_f1": 0.11109586409418998,
+    "per_class": {
+     "malicious": {
+      "precision": 0.8333333333333334,
+      "recall": 0.03125,
+      "f1": 0.060240963855421686,
+      "support": 320
+     },
+     "benign": {
+      "precision": 0.4369747899159664,
+      "recall": 0.1625,
+      "f1": 0.23690205011389523,
+      "support": 320
+     },
+     "insufficient_evidence": {
+      "precision": 0.5,
+      "recall": 0.01875,
+      "f1": 0.03614457831325301,
+      "support": 160
+     }
+    },
+    "insufficient_precision": 0.5,
+    "insufficient_recall": 0.01875,
+    "evidence_accuracy": 0.014583333333333334,
+    "quote_verbatim_rate": 0.9843014128728415,
+    "valid_json_rate": 0.17125,
+    "invalid_output_rate": 0.82875,
+    "invalid_outputs": 663,
+    "confident_wrong_on_insufficient": 0.11875,
+    "confusion": {
+     "malicious": {
+      "malicious": 10,
+      "benign": 49,
+      "insufficient_evidence": 1,
+      "invalid": 260
+     },
+     "benign": {
+      "malicious": 1,
+      "benign": 52,
+      "insufficient_evidence": 2,
+      "invalid": 265
+     },
+     "insufficient_evidence": {
+      "malicious": 1,
+      "benign": 18,
+      "insufficient_evidence": 3,
+      "invalid": 138
+     }
+    },
+    "ci95": {
+     "macro_f1": [
+      0.08733196095199008,
+      0.13745622220274356
+     ],
+     "evidence_accuracy": [
+      0.004246284501061571,
+      0.026490066225165563
+     ],
+     "valid_json_rate": [
+      0.145,
+      0.19625
+     ],
+     "insufficient_recall": [
+      0.0,
+      0.043478260869565216
+     ],
+     "insufficient_precision": [
+      0.0,
+      1.0
+     ],
+     "confident_wrong_on_insufficient": [
+      0.0718232044198895,
+      0.16981132075471697
+     ],
+     "quote_verbatim_rate": [
+      0.9745627980922098,
+      0.9935897435897436
+     ]
+    },
+    "run": {
+     "arm": "A",
+     "model": "/kaggle/input/qwen3-5-2b-hf-mirror",
+     "adapter": null,
+     "split": "test_ood",
+     "limit": null,
+     "data_sha256": "e548859e1433b245d9a3a23d321fd8d5a3fabe066c460a3be19fde3ca1023a2b",
+     "dtype": "float16",
+     "decoding": "greedy",
+     "max_new_tokens": 384,
+     "seconds": 1106.0,
+     "device": "Tesla T4",
+     "transformers": "5.20.2",
+     "torch": "2.11.0+cu130"
+    }
+   }
+  }
+ },
+ "paired": {}
+}

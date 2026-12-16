@@ -61,9 +61,14 @@ if not torch.cuda.is_available():
 JOBS_FILE = "jobs_b.json"
 for job in json.loads((REPO / JOBS_FILE).read_text()):
     if job["kind"] == "train":
+        # flash-linear-attention's backward kernel needs 69,640 bytes of shared memory; a T4 has 65,536
+        # (Triton OutOfResources, run 3). Train with transformers' PyTorch gated-delta fallback instead,
+        # then reinstall fla so arm B is evaluated with the same kernels as arm A.
+        subprocess.run([sys.executable, "-m", "pip", "uninstall", "-y", "-q", "flash-linear-attention", "fla-core"], cwd=REPO)
         sh([sys.executable, "scripts/06_train_lora.py", "--model", MODEL, "--train", job["train"],
             "--out", str(WORK / "adapters" / job["arm"])])
     else:
+        subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--timeout", "20", "flash-linear-attention"], cwd=REPO)
         cmd = [sys.executable, "scripts/05_evaluate.py", "--arm", job["arm"], "--model", MODEL,
                "--splits", *job["splits"], "--data", "data/frozen", "--out", str(WORK / "results"),
                "--dtype", job.get("dtype", "float16"), "--batch-size", str(job.get("batch_size", 16))]
