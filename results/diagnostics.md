@@ -68,3 +68,96 @@ Stated verdict (rows = gold, columns = stated, invalid outputs included):
 
 Evidence errors among valid malicious/insufficient answers: answered benign, so no line cited 67, wrong line 8
 
+## Arm B, dev (n = 234)
+
+| Output category | Count | Share |
+|---|---|---|
+| valid | 234 | 100.0% |
+
+A verdict could be read from 234 of 234 outputs (100.0%); of those, 234 (100.0%) match gold (diagnostic accuracy, invalid outputs included at their stated verdict).
+
+Stated verdict (rows = gold, columns = stated, invalid outputs included):
+
+| gold \ stated | malicious | benign | insufficient_evidence | none |
+|---|---|---|---|---|
+| malicious | 79 | 0 | 0 | 0 |
+| benign | 0 | 117 | 0 | 0 |
+| insufficient_evidence | 0 | 0 | 38 | 0 |
+
+## Arm B, test_id (n = 642)
+
+| Output category | Count | Share |
+|---|---|---|
+| valid | 642 | 100.0% |
+
+A verdict could be read from 642 of 642 outputs (100.0%); of those, 562 (87.5%) match gold (diagnostic accuracy, invalid outputs included at their stated verdict).
+
+Stated verdict (rows = gold, columns = stated, invalid outputs included):
+
+| gold \ stated | malicious | benign | insufficient_evidence | none |
+|---|---|---|---|---|
+| malicious | 164 | 76 | 0 | 0 |
+| benign | 1 | 279 | 0 | 0 |
+| insufficient_evidence | 0 | 3 | 119 | 0 |
+
+Evidence errors among valid malicious/insufficient answers: answered benign, so no line cited 79
+
+## Arm B, test_ood (n = 800)
+
+| Output category | Count | Share |
+|---|---|---|
+| valid | 800 | 100.0% |
+
+A verdict could be read from 800 of 800 outputs (100.0%); of those, 381 (47.6%) match gold (diagnostic accuracy, invalid outputs included at their stated verdict).
+
+Stated verdict (rows = gold, columns = stated, invalid outputs included):
+
+| gold \ stated | malicious | benign | insufficient_evidence | none |
+|---|---|---|---|---|
+| malicious | 1 | 319 | 0 | 0 |
+| benign | 0 | 320 | 0 | 0 |
+| insufficient_evidence | 1 | 99 | 60 | 0 |
+
+Evidence errors among valid malicious/insufficient answers: answered benign, so no line cited 418, wrong line 1
+
+## Malicious recall by attack family
+
+Family seen in training = the same attack family (not the same template) has malicious windows in train.
+
+| Arm | Split | Family | Seen in training | Malicious windows | Called malicious |
+|---|---|---|---|---|---|
+| A | dev | linux_b64_pipe_bash | yes | 12 | 0 |
+| A | dev | linux_cron_curl_bash | yes | 29 | 10 |
+| A | dev | linux_ssh_password_odd_port | yes | 15 | 0 |
+| A | dev | linux_unsigned_kmod | yes | 8 | 0 |
+| A | dev | win_temp_service | yes | 15 | 0 |
+| A | test_id | linux_b64_pipe_bash | yes | 12 | 0 |
+| A | test_id | linux_reverse_shell | yes | 16 | 11 |
+| A | test_id | linux_ssh_password_odd_port | yes | 25 | 0 |
+| A | test_id | linux_unsigned_kmod | yes | 9 | 0 |
+| A | test_id | win_lsass_access | yes | 55 | 0 |
+| A | test_id | win_run_key | yes | 36 | 1 |
+| A | test_id | win_temp_service | yes | 11 | 0 |
+| A | test_id | azure_contributor_grant | no | 76 | 5 |
+| A | test_ood | edr_defender_tamper | no | 34 | 6 |
+| A | test_ood | edr_lsass_dump | no | 49 | 1 |
+| A | test_ood | edr_recon_cmd | no | 30 | 1 |
+| A | test_ood | k8s_list_secrets | no | 207 | 2 |
+| B | dev | linux_b64_pipe_bash | yes | 12 | 12 |
+| B | dev | linux_cron_curl_bash | yes | 29 | 29 |
+| B | dev | linux_ssh_password_odd_port | yes | 15 | 15 |
+| B | dev | linux_unsigned_kmod | yes | 8 | 8 |
+| B | dev | win_temp_service | yes | 15 | 15 |
+| B | test_id | linux_b64_pipe_bash | yes | 12 | 12 |
+| B | test_id | linux_reverse_shell | yes | 16 | 16 |
+| B | test_id | linux_ssh_password_odd_port | yes | 25 | 25 |
+| B | test_id | linux_unsigned_kmod | yes | 9 | 9 |
+| B | test_id | win_lsass_access | yes | 55 | 55 |
+| B | test_id | win_run_key | yes | 36 | 36 |
+| B | test_id | win_temp_service | yes | 11 | 11 |
+| B | test_id | azure_contributor_grant | no | 76 | 0 |
+| B | test_ood | edr_defender_tamper | no | 34 | 0 |
+| B | test_ood | edr_lsass_dump | no | 49 | 1 |
+| B | test_ood | edr_recon_cmd | no | 30 | 0 |
+| B | test_ood | k8s_list_secrets | no | 207 | 0 |
+

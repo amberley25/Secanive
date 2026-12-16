@@ -19,6 +19,15 @@ Each answer is one JSON object: `verdict` (malicious, benign, insufficient_evide
 
 Metrics: macro-F1, per-class precision/recall/F1, confusion matrix, insufficient-evidence precision/recall, confident-wrong-call rate on insufficient windows, evidence accuracy, verbatim quote rate, valid JSON rate, 95% bootstrap CIs and a paired bootstrap for B minus A. Invalid outputs count as wrong, never dropped. Details: `docs/methodology.md`.
 
+## Results (details: `docs/results.md`)
+
+| Test set | Macro-F1 A -> B | Valid JSON A -> B | Evidence accuracy A -> B |
+| --- | --- | --- | --- |
+| test_id (unseen templates, seen sources) | 14.9 -> 89.1 | 33.3 -> 100 | 5.2 -> 78.2 |
+| test_ood (unseen EDR and Kubernetes sources) | 11.1 -> 38.6 | 17.1 -> 100 | 1.5 -> 12.7 |
+
+Fine-tuning fixed the output format and in-distribution detection, but **the fine-tuned model called every malicious window from an attack family absent in training benign** (0 of 76 in test_id, 1 of 320 in test_ood). It learned the training families, not transferable judgement.
+
 ## Data disclosure
 
 All data is **synthetic**, derived from the Astraea Unified Threat Dataset (Apache-2.0) after an audit showed its published splits are solvable by a one-line rule. We rebuilt it into windows with counterfactual benign twins and evidence redaction, and a shortcut gate caps simple rules at 0.37 macro-F1 (`docs/data_audit.md`). No claim is made about real-world SOC telemetry.

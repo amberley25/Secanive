@@ -297,7 +297,427 @@
      "torch": "2.11.0+cu130"
     }
    }
+  },
+  "B": {
+   "dev": {
+    "n": 234,
+    "macro_f1": 1.0,
+    "per_class": {
+     "malicious": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 79
+     },
+     "benign": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 117
+     },
+     "insufficient_evidence": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 38
+     }
+    },
+    "insufficient_precision": 1.0,
+    "insufficient_recall": 1.0,
+    "evidence_accuracy": 1.0,
+    "quote_verbatim_rate": 0.9914529914529915,
+    "valid_json_rate": 1.0,
+    "invalid_output_rate": 0.0,
+    "invalid_outputs": 0,
+    "confident_wrong_on_insufficient": 0.0,
+    "confusion": {
+     "malicious": {
+      "malicious": 79,
+      "benign": 0,
+      "insufficient_evidence": 0,
+      "invalid": 0
+     },
+     "benign": {
+      "malicious": 0,
+      "benign": 117,
+      "insufficient_evidence": 0,
+      "invalid": 0
+     },
+     "insufficient_evidence": {
+      "malicious": 0,
+      "benign": 0,
+      "insufficient_evidence": 38,
+      "invalid": 0
+     }
+    },
+    "ci95": {
+     "macro_f1": [
+      1.0,
+      1.0
+     ],
+     "evidence_accuracy": [
+      1.0,
+      1.0
+     ],
+     "valid_json_rate": [
+      1.0,
+      1.0
+     ],
+     "insufficient_recall": [
+      1.0,
+      1.0
+     ],
+     "insufficient_precision": [
+      1.0,
+      1.0
+     ],
+     "confident_wrong_on_insufficient": [
+      0.0,
+      0.0
+     ],
+     "quote_verbatim_rate": [
+      0.9722222222222222,
+      1.0
+     ]
+    },
+    "run": {
+     "arm": "B",
+     "model": "/kaggle/working/qwen3.5-2b",
+     "adapter": "/kaggle/working/adapters/B",
+     "split": "dev",
+     "limit": null,
+     "data_sha256": "d4a1cc3a17bde54632f41e564b28d35a25ca68b87410168f69111c85087a98c6",
+     "dtype": "float16",
+     "decoding": "greedy",
+     "max_new_tokens": 384,
+     "seconds": 298.3,
+     "device": "Tesla T4",
+     "transformers": "5.20.2",
+     "torch": "2.11.0+cu130"
+    }
+   },
+   "test_id": {
+    "n": 642,
+    "macro_f1": 0.8906788536333377,
+    "per_class": {
+     "malicious": {
+      "precision": 0.9939393939393939,
+      "recall": 0.6833333333333333,
+      "f1": 0.8098765432098766,
+      "support": 240
+     },
+     "benign": {
+      "precision": 0.7793296089385475,
+      "recall": 0.9964285714285714,
+      "f1": 0.8746081504702194,
+      "support": 280
+     },
+     "insufficient_evidence": {
+      "precision": 1.0,
+      "recall": 0.9754098360655737,
+      "f1": 0.9875518672199171,
+      "support": 122
+     }
+    },
+    "insufficient_precision": 1.0,
+    "insufficient_recall": 0.9754098360655737,
+    "evidence_accuracy": 0.7817679558011049,
+    "quote_verbatim_rate": 1.0,
+    "valid_json_rate": 1.0,
+    "invalid_output_rate": 0.0,
+    "invalid_outputs": 0,
+    "confident_wrong_on_insufficient": 0.02459016393442623,
+    "confusion": {
+     "malicious": {
+      "malicious": 164,
+      "benign": 76,
+      "insufficient_evidence": 0,
+      "invalid": 0
+     },
+     "benign": {
+      "malicious": 1,
+      "benign": 279,
+      "insufficient_evidence": 0,
+      "invalid": 0
+     },
+     "insufficient_evidence": {
+      "malicious": 0,
+      "benign": 3,
+      "insufficient_evidence": 119,
+      "invalid": 0
+     }
+    },
+    "ci95": {
+     "macro_f1": [
+      0.8671274394216933,
+      0.9117420773035354
+     ],
+     "evidence_accuracy": [
+      0.7379679144385026,
+      0.8245125348189415
+     ],
+     "valid_json_rate": [
+      1.0,
+      1.0
+     ],
+     "insufficient_recall": [
+      0.9444444444444444,
+      1.0
+     ],
+     "insufficient_precision": [
+      1.0,
+      1.0
+     ],
+     "confident_wrong_on_insufficient": [
+      0.0,
+      0.05555555555555555
+     ],
+     "quote_verbatim_rate": [
+      1.0,
+      1.0
+     ]
+    },
+    "run": {
+     "arm": "B",
+     "model": "/kaggle/working/qwen3.5-2b",
+     "adapter": "/kaggle/working/adapters/B",
+     "split": "test_id",
+     "limit": null,
+     "data_sha256": "88e2660999992b64457d903782373a61fd93daf200e99135f8ab7d30a695b6c9",
+     "dtype": "float16",
+     "decoding": "greedy",
+     "max_new_tokens": 384,
+     "seconds": 628.6,
+     "device": "Tesla T4",
+     "transformers": "5.20.2",
+     "torch": "2.11.0+cu130"
+    }
+   },
+   "test_ood": {
+    "n": 800,
+    "macro_f1": 0.385526886472066,
+    "per_class": {
+     "malicious": {
+      "precision": 0.5,
+      "recall": 0.003125,
+      "f1": 0.006211180124223602,
+      "support": 320
+     },
+     "benign": {
+      "precision": 0.43360433604336046,
+      "recall": 1.0,
+      "f1": 0.6049149338374291,
+      "support": 320
+     },
+     "insufficient_evidence": {
+      "precision": 1.0,
+      "recall": 0.375,
+      "f1": 0.5454545454545454,
+      "support": 160
+     }
+    },
+    "insufficient_precision": 1.0,
+    "insufficient_recall": 0.375,
+    "evidence_accuracy": 0.12708333333333333,
+    "quote_verbatim_rate": 1.0,
+    "valid_json_rate": 1.0,
+    "invalid_output_rate": 0.0,
+    "invalid_outputs": 0,
+    "confident_wrong_on_insufficient": 0.625,
+    "confusion": {
+     "malicious": {
+      "malicious": 1,
+      "benign": 319,
+      "insufficient_evidence": 0,
+      "invalid": 0
+     },
+     "benign": {
+      "malicious": 0,
+      "benign": 320,
+      "insufficient_evidence": 0,
+      "invalid": 0
+     },
+     "insufficient_evidence": {
+      "malicious": 1,
+      "benign": 99,
+      "insufficient_evidence": 60,
+      "invalid": 0
+     }
+    },
+    "ci95": {
+     "macro_f1": [
+      0.3534707248992963,
+      0.41522451632019775
+     ],
+     "evidence_accuracy": [
+      0.09664694280078895,
+      0.1574468085106383
+     ],
+     "valid_json_rate": [
+      1.0,
+      1.0
+     ],
+     "insufficient_recall": [
+      0.2986111111111111,
+      0.4512820512820513
+     ],
+     "insufficient_precision": [
+      1.0,
+      1.0
+     ],
+     "confident_wrong_on_insufficient": [
+      0.5487179487179488,
+      0.7013888888888888
+     ],
+     "quote_verbatim_rate": [
+      1.0,
+      1.0
+     ]
+    },
+    "run": {
+     "arm": "B",
+     "model": "/kaggle/working/qwen3.5-2b",
+     "adapter": "/kaggle/working/adapters/B",
+     "split": "test_ood",
+     "limit": null,
+     "data_sha256": "e548859e1433b245d9a3a23d321fd8d5a3fabe066c460a3be19fde3ca1023a2b",
+     "dtype": "float16",
+     "decoding": "greedy",
+     "max_new_tokens": 384,
+     "seconds": 732.5,
+     "device": "Tesla T4",
+     "transformers": "5.20.2",
+     "torch": "2.11.0+cu130"
+    }
+   }
   }
  },
- "paired": {}
+ "paired": {
+  "dev": {
+   "macro_f1": {
+    "delta": 0.8062678062678063,
+    "ci95": [
+     0.7577141584048123,
+     0.8563607085346215
+    ],
+    "p_le_0": 0.0
+   },
+   "evidence_accuracy": {
+    "delta": 0.9316239316239316,
+    "ci95": [
+     0.8803418803418803,
+     0.9747899159663865
+    ],
+    "p_le_0": 0.0
+   },
+   "valid_json_rate": {
+    "delta": 0.6111111111111112,
+    "ci95": [
+     0.5470085470085471,
+     0.670940170940171
+    ],
+    "p_le_0": 0.0
+   },
+   "insufficient_recall": {
+    "delta": 1.0,
+    "ci95": [
+     1.0,
+     1.0
+    ],
+    "p_le_0": 0.0
+   },
+   "confident_wrong_on_insufficient": {
+    "delta": -0.5526315789473685,
+    "ci95": [
+     -0.7083333333333334,
+     -0.3939393939393939
+    ],
+    "p_le_0": 1.0
+   }
+  },
+  "test_id": {
+   "macro_f1": {
+    "delta": 0.7412321198116039,
+    "ci95": [
+     0.7031933276197374,
+     0.7777362233386514
+    ],
+    "p_le_0": 0.0
+   },
+   "evidence_accuracy": {
+    "delta": 0.729281767955801,
+    "ci95": [
+     0.6819407008086253,
+     0.7763496143958869
+    ],
+    "p_le_0": 0.0
+   },
+   "valid_json_rate": {
+    "delta": 0.6666666666666667,
+    "ci95": [
+     0.6308411214953271,
+     0.7024922118380063
+    ],
+    "p_le_0": 0.0
+   },
+   "insufficient_recall": {
+    "delta": 0.9508196721311475,
+    "ci95": [
+     0.9099099099099099,
+     0.9855072463768115
+    ],
+    "p_le_0": 0.0
+   },
+   "confident_wrong_on_insufficient": {
+    "delta": -0.319672131147541,
+    "ci95": [
+     -0.41129032258064513,
+     -0.23015873015873017
+    ],
+    "p_le_0": 1.0
+   }
+  },
+  "test_ood": {
+   "macro_f1": {
+    "delta": 0.27443102237787603,
+    "ci95": [
+     0.23427539978283107,
+     0.3127760844437448
+    ],
+    "p_le_0": 0.0
+   },
+   "evidence_accuracy": {
+    "delta": 0.11249999999999999,
+    "ci95": [
+     0.08016877637130801,
+     0.14489795918367349
+    ],
+    "p_le_0": 0.0
+   },
+   "valid_json_rate": {
+    "delta": 0.82875,
+    "ci95": [
+     0.80375,
+     0.855
+    ],
+    "p_le_0": 0.0
+   },
+   "insufficient_recall": {
+    "delta": 0.35625,
+    "ci95": [
+     0.2792207792207792,
+     0.43352601156069365
+    ],
+    "p_le_0": 0.0
+   },
+   "confident_wrong_on_insufficient": {
+    "delta": 0.50625,
+    "ci95": [
+     0.41666666666666663,
+     0.5971223021582733
+    ],
+    "p_le_0": 0.0
+   }
+  }
+ }
 }

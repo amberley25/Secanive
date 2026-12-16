@@ -77,5 +77,230 @@
    "benign->insufficient_evidence": 2,
    "insufficient_evidence->malicious": 1
   }
+ },
+ "B/dev": {
+  "n": 234,
+  "categories": {
+   "valid": 234
+  },
+  "stated_verdict_n": 234,
+  "stated_verdict_accuracy": 1.0,
+  "evidence_errors_on_valid": {},
+  "stated_confusion": {
+   "benign->benign": 117,
+   "malicious->malicious": 79,
+   "insufficient_evidence->insufficient_evidence": 38
+  }
+ },
+ "B/test_id": {
+  "n": 642,
+  "categories": {
+   "valid": 642
+  },
+  "stated_verdict_n": 642,
+  "stated_verdict_accuracy": 0.8753894080996885,
+  "evidence_errors_on_valid": {
+   "answered benign, so no line cited": 79
+  },
+  "stated_confusion": {
+   "insufficient_evidence->insufficient_evidence": 119,
+   "malicious->malicious": 164,
+   "benign->benign": 279,
+   "malicious->benign": 76,
+   "benign->malicious": 1,
+   "insufficient_evidence->benign": 3
+  }
+ },
+ "B/test_ood": {
+  "n": 800,
+  "categories": {
+   "valid": 800
+  },
+  "stated_verdict_n": 800,
+  "stated_verdict_accuracy": 0.47625,
+  "evidence_errors_on_valid": {
+   "answered benign, so no line cited": 418,
+   "wrong line": 1
+  },
+  "stated_confusion": {
+   "malicious->benign": 319,
+   "benign->benign": 320,
+   "insufficient_evidence->benign": 99,
+   "insufficient_evidence->insufficient_evidence": 60,
+   "insufficient_evidence->malicious": 1,
+   "malicious->malicious": 1
+  }
+ },
+ "family_recall": {
+  "A/dev/linux_b64_pipe_bash": {
+   "n": 12,
+   "hit": 0,
+   "seen": true
+  },
+  "A/dev/linux_cron_curl_bash": {
+   "n": 29,
+   "hit": 10,
+   "seen": true
+  },
+  "A/dev/linux_ssh_password_odd_port": {
+   "n": 15,
+   "hit": 0,
+   "seen": true
+  },
+  "A/dev/linux_unsigned_kmod": {
+   "n": 8,
+   "hit": 0,
+   "seen": true
+  },
+  "A/dev/win_temp_service": {
+   "n": 15,
+   "hit": 0,
+   "seen": true
+  },
+  "A/test_id/linux_b64_pipe_bash": {
+   "n": 12,
+   "hit": 0,
+   "seen": true
+  },
+  "A/test_id/linux_reverse_shell": {
+   "n": 16,
+   "hit": 11,
+   "seen": true
+  },
+  "A/test_id/linux_ssh_password_odd_port": {
+   "n": 25,
+   "hit": 0,
+   "seen": true
+  },
+  "A/test_id/linux_unsigned_kmod": {
+   "n": 9,
+   "hit": 0,
+   "seen": true
+  },
+  "A/test_id/win_lsass_access": {
+   "n": 55,
+   "hit": 0,
+   "seen": true
+  },
+  "A/test_id/win_run_key": {
+   "n": 36,
+   "hit": 1,
+   "seen": true
+  },
+  "A/test_id/win_temp_service": {
+   "n": 11,
+   "hit": 0,
+   "seen": true
+  },
+  "A/test_id/azure_contributor_grant": {
+   "n": 76,
+   "hit": 5,
+   "seen": false
+  },
+  "A/test_ood/edr_defender_tamper": {
+   "n": 34,
+   "hit": 6,
+   "seen": false
+  },
+  "A/test_ood/edr_lsass_dump": {
+   "n": 49,
+   "hit": 1,
+   "seen": false
+  },
+  "A/test_ood/edr_recon_cmd": {
+   "n": 30,
+   "hit": 1,
+   "seen": false
+  },
+  "A/test_ood/k8s_list_secrets": {
+   "n": 207,
+   "hit": 2,
+   "seen": false
+  },
+  "B/dev/linux_b64_pipe_bash": {
+   "n": 12,
+   "hit": 12,
+   "seen": true
+  },
+  "B/dev/linux_cron_curl_bash": {
+   "n": 29,
+   "hit": 29,
+   "seen": true
+  },
+  "B/dev/linux_ssh_password_odd_port": {
+   "n": 15,
+   "hit": 15,
+   "seen": true
+  },
+  "B/dev/linux_unsigned_kmod": {
+   "n": 8,
+   "hit": 8,
+   "seen": true
+  },
+  "B/dev/win_temp_service": {
+   "n": 15,
+   "hit": 15,
+   "seen": true
+  },
+  "B/test_id/linux_b64_pipe_bash": {
+   "n": 12,
+   "hit": 12,
+   "seen": true
+  },
+  "B/test_id/linux_reverse_shell": {
+   "n": 16,
+   "hit": 16,
+   "seen": true
+  },
+  "B/test_id/linux_ssh_password_odd_port": {
+   "n": 25,
+   "hit": 25,
+   "seen": true
+  },
+  "B/test_id/linux_unsigned_kmod": {
+   "n": 9,
+   "hit": 9,
+   "seen": true
+  },
+  "B/test_id/win_lsass_access": {
+   "n": 55,
+   "hit": 55,
+   "seen": true
+  },
+  "B/test_id/win_run_key": {
+   "n": 36,
+   "hit": 36,
+   "seen": true
+  },
+  "B/test_id/win_temp_service": {
+   "n": 11,
+   "hit": 11,
+   "seen": true
+  },
+  "B/test_id/azure_contributor_grant": {
+   "n": 76,
+   "hit": 0,
+   "seen": false
+  },
+  "B/test_ood/edr_defender_tamper": {
+   "n": 34,
+   "hit": 0,
+   "seen": false
+  },
+  "B/test_ood/edr_lsass_dump": {
+   "n": 49,
+   "hit": 1,
+   "seen": false
+  },
+  "B/test_ood/edr_recon_cmd": {
+   "n": 30,
+   "hit": 0,
+   "seen": false
+  },
+  "B/test_ood/k8s_list_secrets": {
+   "n": 207,
+   "hit": 0,
+   "seen": false
+  }
  }
 }

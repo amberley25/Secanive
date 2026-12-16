@@ -105,6 +105,27 @@ def main() -> None:
             if ev_wrong:
                 out += ["Evidence errors among valid malicious/insufficient answers: "
                         + ", ".join(f"{k} {v}" for k, v in ev_wrong.most_common()), ""]
+    # malicious recall by attack family, and whether that family appears in the training split
+    train_fams = {r["family"] for r in map(json.loads, (a.data / "train.jsonl").open()) if r["verdict"] == "malicious"}
+    out += ["## Malicious recall by attack family", "",
+            "Family seen in training = the same attack family (not the same template) has malicious windows in train.", "",
+            "| Arm | Split | Family | Seen in training | Malicious windows | Called malicious |", "|---|---|---|---|---|---|"]
+    for arm in a.arms:
+        for split in a.splits:
+            pf = a.pred / arm / f"{split}.predictions.jsonl"
+            if not pf.exists():
+                continue
+            gold = {r["window_id"]: r for r in map(json.loads, (a.data / f"{split}.jsonl").open())}
+            tot, hit = Counter(), Counter()
+            for p in map(json.loads, pf.open()):
+                r = gold[p["window_id"]]
+                if r["verdict"] == "malicious":
+                    tot[r["family"]] += 1
+                    hit[r["family"]] += p["pred"] == "malicious"
+            for f, n in sorted(tot.items(), key=lambda x: (x[0] not in train_fams, x[0])):
+                out.append(f"| {arm} | {split} | {f} | {'yes' if f in train_fams else 'no'} | {n} | {hit[f]} |")
+                summary.setdefault("family_recall", {})[f"{arm}/{split}/{f}"] = {"n": n, "hit": hit[f], "seen": f in train_fams}
+    out.append("")
     a.out.write_text("\n".join(out) + "\n")
     a.out.with_suffix(".json").write_text(json.dumps(summary, indent=1))
     print("\n".join(out))
