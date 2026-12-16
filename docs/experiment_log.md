@@ -14,3 +14,4 @@ Every run: date, git commit, config hash, data manifest hash, command, outcome.
 | 2026-12-16 | branch t0qjv9 | unit tests | `pytest` | 38 passed (adds metrics tests) |
 | 2026-12-16 | branch t0qjv9 | smoke: eval harness on CPU, Qwen3.5-0.8B, 3 dev windows | `scripts/05_evaluate.py --limit 3` | runs end to end; base model ignores the output schema (prompt does not spell out the JSON keys) |
 | 2026-12-16 | branch t0qjv9 | smoke: fallback LoRA trainer on CPU, 4 rows | `scripts/06_train_lora.py --smoke` | adapter saved and loads in the harness |
+| 2026-12-16 16:01 | branch t0qjv9 | Adaptive Data run 1 finished | download jsonl -> `data/refined/adaption_train_v1_raw.jsonl` | 20 credits (1,250 -> 1,230); strict gate accepts 1/2,000; 273/2,000 after "L3"->3 normalisation (diagnostic only); 38% verdicts changed. See `data/refined/VALIDATION_REPORT.md` |
