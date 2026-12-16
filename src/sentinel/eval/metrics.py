@@ -67,6 +67,12 @@ def confusion(scored: list[Scored]) -> dict[str, dict[str, int]]:
     return {g: {p: sum(s.gold == g and s.pred == p for s in scored) for p in cols} for g in VERDICTS}
 
 
+def confident_wrong_rate(scored: list[Scored]) -> float | None:
+    """Share of insufficient_evidence windows answered with a confident benign or malicious verdict."""
+    ins = [s for s in scored if s.gold == "insufficient_evidence"]
+    return sum(s.pred in ("benign", "malicious") for s in ins) / len(ins) if ins else None
+
+
 def summary(scored: list[Scored]) -> dict:
     n = len(scored)
     ev = [s.evidence_correct for s in scored if s.evidence_correct is not None]
@@ -81,6 +87,9 @@ def summary(scored: list[Scored]) -> dict:
         "evidence_accuracy": sum(ev) / len(ev) if ev else 0.0,
         "quote_verbatim_rate": sum(qv) / len(qv) if qv else None,
         "valid_json_rate": sum(s.valid_json for s in scored) / n if n else 0.0,
+        "invalid_output_rate": sum(s.pred == INVALID for s in scored) / n if n else 0.0,
+        "invalid_outputs": sum(s.pred == INVALID for s in scored),
+        "confident_wrong_on_insufficient": confident_wrong_rate(scored),
         "confusion": confusion(scored),
     }
 
@@ -90,6 +99,9 @@ METRICS = {
     "evidence_accuracy": lambda s: summary(s)["evidence_accuracy"],
     "valid_json_rate": lambda s: summary(s)["valid_json_rate"],
     "insufficient_recall": lambda s: per_class(s)["insufficient_evidence"]["recall"],
+    "insufficient_precision": lambda s: per_class(s)["insufficient_evidence"]["precision"],
+    "confident_wrong_on_insufficient": lambda s: confident_wrong_rate(s) or 0.0,
+    "quote_verbatim_rate": lambda s: summary(s)["quote_verbatim_rate"] or 0.0,
 }
 
 
