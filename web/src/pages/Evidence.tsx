@@ -142,7 +142,7 @@ function WindowView({ d, items, onNav }: { d: WindowDetail; items: { window_id: 
         ]} />
         <p className="mt-3 text-xs text-ink-3">Line ids read <span className="mono">file:row_id:line_index</span> in the pinned upstream parquet; twin and redacted lines carry a suffix.</p>
       </Card>
-      <Card title="Prompt as seen by every model arm"><Code>{d.prompt.map(m => `[${m.role}]\n${m.content}`).join('\n\n')}</Code></Card>
+      <Card title="Prompt as seen by every model arm" subtitle="Prompt v2, built by sentinel.schema.build_messages, identical for arms A and B"><Code>{d.prompt.map(m => `[${m.role}]\n${m.content}`).join('\n\n')}</Code></Card>
     </>
   )
 }

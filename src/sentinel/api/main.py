@@ -5,6 +5,7 @@ from collections import Counter
 from functools import lru_cache
 from typing import Literal
 
+from sentinel.schema import PROMPT_VERSION, build_messages
 from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Query, UploadFile
 from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
@@ -42,7 +43,18 @@ def _warm_cache() -> None:
     """Pre-compute the slow demo-rule sweep in the background so the Dataset page opens fast."""
     import threading
     threading.Thread(target=lambda: _rule_sweep(), daemon=True).start()
+    threading.Thread(target=_warm_results, daemon=True).start()
     live.load_async()
+
+
+def _warm_results() -> None:
+    """Re-score recorded predictions and bootstrap CIs once at startup (about 20 s per split pair)."""
+    try:
+        preds.available()
+        for sp in ("dev", "test_id", "test_ood"):
+            preds.comparison(sp)
+    except Exception:  # noqa: BLE001 - a bad results file must not stop the server; endpoints report it
+        pass
 reg = Registry(settings)
 local_store = AnalysisStore(settings.db_path)
 local_store.kind = "sqlite"  # type: ignore[attr-defined]
@@ -184,7 +196,8 @@ def window(dataset_id: str, window_id: str) -> dict:
         "lines": [{"n": i, "text": x, "source": source_of(x), "indicators": extract(x), "redactions": redactions(x),
                    "is_evidence": i in w["evidence_lines"]} for i, x in enumerate(w["lines"], start=1)],
         "gold": gold.to_dict() if gold else None, "gold_contract_errors": errors,
-        "prompt": w["messages"],
+        "prompt": build_messages(w["lines"]),          # what arms A and B were actually given (prompt v2)
+        "prompt_version": PROMPT_VERSION,
         "model_predictions": preds.for_window(w),
         "demo_analysis": {"verdict": demo["output"]["verdict"], "agrees_with_label": demo["output"]["verdict"] == w["verdict"],
                           "rules_fired": demo["rules_fired"]},

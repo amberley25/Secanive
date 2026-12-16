@@ -76,6 +76,7 @@ function Measured({ e }: { e: Ev }) {
   const idood = ['A', 'B'].some(a => tests.every(s => e.results.some(r => r.arm === a && r.split === s)))
   return <>
     <Notice kind="info" title="Measured results.">Scores below are recomputed by this app from the recorded raw model outputs in <span className="mono">results/</span>. Browse individual answers in the <Link to="/evidence" className="text-violet">Evidence Explorer</Link>.</Notice>
+    {(['A', 'B'] as const).filter(a => !e.results.some(r => r.arm === a && r.split !== 'dev')).map(a => <div key={a} className="mt-3"><Notice kind="pending" title={`Arm ${a} has no test-set results yet.`}>{a === 'B' ? 'The fine-tuned model is still training or being evaluated. Its scores and the A vs B comparison appear here when its raw outputs are committed.' : 'Base-model results appear here when its raw outputs are committed.'}</Notice></div>)}
     {incomplete.length > 0 && <div className="mt-3"><Notice kind="warn" title="Incomplete prediction files.">{incomplete.map(r => `${r.arm}/${r.split}: ${r.coverage.predicted} of ${r.coverage.split_size} windows`).join('; ')}. These are not compared.</Notice></div>}
 
     <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -132,7 +133,7 @@ function Measured({ e }: { e: Ev }) {
       </Table>
     </Card>
 
-    {cmp && <Card className="mt-6" title="Paired comparison: B minus A" subtitle={`Same ${cmp.n} windows resampled together, 1,000 bootstrap draws`} provenance="real" pad={false}>
+    {cmp && <Card className="mt-6" title="Paired comparison: B minus A" subtitle={`Same ${cmp.n} windows resampled together, 2,000 bootstrap draws`} provenance="real" pad={false}>
       <Table head={['Metric', 'B − A', '95% CI', 'P(Δ ≤ 0)', 'Reading']}>
         {Object.entries(cmp.metrics).map(([k, d]) => {
           const name = e.metrics.find(m => m.id === k)?.name ?? k

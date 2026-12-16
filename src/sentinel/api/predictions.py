@@ -174,9 +174,10 @@ def _load(path: str, _mtime: int) -> dict[str, dict]:
 def _rescore(path: str, _mtime: int, split: str, ds: DatasetService) -> list[Scored]:
     rows = _load(path, _mtime)
     gold = {w["window_id"]: w for w in ds.windows(split)}
-    return [score_one(gold[wid], r.get("generation") or "") for wid, r in sorted(rows.items()) if wid in gold]
+    return [score_one(gold[wid], r.get("generation") or "") for wid, r in rows.items() if wid in gold]  # file order, as scripts/07_report.py
 
 
+N_BOOT = 2000  # same as scripts/07_report.py default, so the app and RESULTS.md agree exactly
 CI_METRICS = ("macro_f1", "evidence_accuracy", "valid_json_rate", "insufficient_recall",
               "confident_wrong_on_insufficient", "quote_verbatim_rate")
 
@@ -191,7 +192,7 @@ def _recompute(path: str, _mtime: int, split: str, ds: DatasetService) -> dict:
     cov["complete"] = cov["missing"] == 0 and cov["unknown_ids"] == 0
     if not sc:
         return {"metrics": None, "ci95": {}, "coverage": cov}
-    ci = {m: list(bootstrap_ci(sc, m, n_boot=500, seed=0)) for m in CI_METRICS}
+    ci = {m: list(bootstrap_ci(sc, m, n_boot=N_BOOT)) for m in CI_METRICS}  # same draws and seed as scripts/07_report.py
     return {"metrics": summary(sc), "ci95": ci, "coverage": cov}
 
 
@@ -201,6 +202,6 @@ _COMPARE_CACHE: dict[tuple, dict] = {}
 def _compare(sa: list[Scored], sb: list[Scored], a: str, b: str) -> dict:
     out = {"a": a, "b": b, "n": len(sa), "metrics": {}}
     for m in ("macro_f1", "evidence_accuracy", "valid_json_rate", "insufficient_recall", "confident_wrong_on_insufficient"):
-        r = paired_bootstrap(sa, sb, m, n_boot=1000, seed=0)
+        r = paired_bootstrap(sa, sb, m, n_boot=N_BOOT, seed=0)
         out["metrics"][m] = {"delta": r["delta"], "ci95": list(r["ci95"]), "p_le_0": r["p_le_0"]}
     return out
