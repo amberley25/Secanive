@@ -8,3 +8,9 @@ Every run: date, git commit, config hash, data manifest hash, command, outcome.
 | 2026-12-15 | 64c7da4+ | download | `python scripts/00_download.py --revision 763ec1e...` | 4 parquet files, sha256 in data/raw/manifest.json |
 | 2026-12-15 | 64c7da4+ | build splits | `python scripts/02_build_splits.py` | train 2000 / dev 234 / test_id 642 / test_ood 800; gate passed (max 0.37); rebuild byte-identical |
 | 2026-12-15 | 64c7da4+ | unit tests | `pytest` | 33 passed (incl. gate on frozen test_id and test_ood) |
+| 2026-12-16 15:29 | 613b641 | Adaption upload | `quote_adaptive_data.py` (project files) | train.jsonl only -> dataset 3f56672c (2,000 rows); 0 credits |
+| 2026-12-16 15:30 | 613b641 | Adaption quote | `adapt(estimate=True)`, rephrase/dedup/reasoning off, Blueprint v1 | 20 credits, ~35 min |
+| 2026-12-16 15:34 | 613b641 | Adaptive Data run (approved by Amber, cap 20 credits) | `run_adapt.py` (re-quotes, aborts above cap) | output dataset 4246475e; running |
+| 2026-12-16 | branch t0qjv9 | unit tests | `pytest` | 38 passed (adds metrics tests) |
+| 2026-12-16 | branch t0qjv9 | smoke: eval harness on CPU, Qwen3.5-0.8B, 3 dev windows | `scripts/05_evaluate.py --limit 3` | runs end to end; base model ignores the output schema (prompt does not spell out the JSON keys) |
+| 2026-12-16 | branch t0qjv9 | smoke: fallback LoRA trainer on CPU, 4 rows | `scripts/06_train_lora.py --smoke` | adapter saved and loads in the harness |
