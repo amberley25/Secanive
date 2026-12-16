@@ -1,0 +1,71 @@
+{
+ "frozen_file": "data/frozen/train.jsonl",
+ "frozen_sha256": "cd4e8fc233a6d4d5f05cb345609d7cc18086a34aa130c17654ca1b56444df419",
+ "frozen_unchanged": true,
+ "refined_file": "data/refined/adaption_train_v1_raw.jsonl",
+ "refined_sha256": "f2950ad5efa7ee45143d81b6813c7d25988e4d5d19daf52cdadf4d4f0963f27d",
+ "frozen_rows": 2000,
+ "refined_rows": 2000,
+ "missing_from_refined": 0,
+ "accepted": 1,
+ "rejected": 1999,
+ "rejection_reasons": {
+  "unparseable": 1995,
+  "contract": 3,
+  "evidence_mismatch": 2,
+  "verdict_mismatch": 2
+ },
+ "rejected_by_verdict": {
+  "benign": 800,
+  "insufficient_evidence": 399,
+  "malicious": 800
+ },
+ "rejected_by_family": {
+  "iam_graph_rw_grant": 443,
+  "win_public_svchost": 222,
+  "win_wmi_consumer": 196,
+  "win_temp_service": 162,
+  "linux_reverse_shell": 159,
+  "linux_unsigned_kmod": 152,
+  "win_run_key": 150,
+  "linux_cron_curl_bash": 125,
+  "linux_b64_pipe_bash": 124,
+  "win_lsass_access": 102,
+  "azure_admin_secret_read": 100,
+  "linux_ssh_password_odd_port": 64
+ },
+ "accepted_by_verdict": {
+  "insufficient_evidence": 1
+ },
+ "completion_changed_vs_template": 2000,
+ "distinct_completions_before": 1201,
+ "distinct_completions_after": 1,
+ "completion_chars_before": {
+  "n": 2000,
+  "mean": 269.7,
+  "median": 262.0,
+  "min": 136,
+  "max": 516
+ },
+ "completion_chars_after": {
+  "n": 2000,
+  "mean": 1111.7,
+  "median": 1066.5,
+  "min": 429,
+  "max": 2694
+ },
+ "rationale_chars_before": {
+  "n": 2000,
+  "mean": 49.6,
+  "median": 56.0,
+  "min": 36,
+  "max": 64
+ },
+ "rationale_chars_after": {
+  "n": 5,
+  "mean": 387.8,
+  "median": 364,
+  "min": 346,
+  "max": 483
+ }
+}

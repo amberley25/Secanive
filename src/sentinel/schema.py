@@ -14,12 +14,37 @@ SYSTEM_PROMPT = (
     "Use only the numbered log lines provided."
 )
 
-USER_TEMPLATE = (
+# v1: the prompt stored in the `messages` field of data/frozen/*.jsonl (built 2026-12-15).
+# Kept only so scripts/02_build_splits.py still rebuilds the frozen files byte-identically.
+USER_TEMPLATE_V1 = (
     "Classify the window. Cite evidence by line number and exact quote.\n"
     "If the lines do not contain enough evidence to decide, answer insufficient_evidence.\n"
     "<logs>\n{logs}\n</logs>\n"
     "Respond with JSON only."
 )
+
+# v2 (approved by Amber 2026-12-16): v1 plus the explicit output format and allowed verdicts.
+# Every arm (A, B, C) is trained and evaluated with v2, built from each window's `lines`.
+OUTPUT_FORMAT = (
+    "Output format: one JSON object with exactly these keys:\n"
+    '{{"verdict": "malicious" | "benign" | "insufficient_evidence", '
+    '"evidence": [{{"line": <line number as an integer>, "quote": "<text copied exactly from that line>"}}], '
+    '"rationale": "<one or two sentences>", '
+    '"missing_evidence": "<what information is missing>" or null}}\n'
+    "Rules: benign cites no evidence. malicious and insufficient_evidence cite the decisive line. "
+    "missing_evidence is null unless the verdict is insufficient_evidence."
+)
+
+USER_TEMPLATE = (
+    "Classify the window. Cite evidence by line number and exact quote.\n"
+    "If the lines do not contain enough evidence to decide, answer insufficient_evidence.\n"
+    "<logs>\n{logs}\n</logs>\n"
+    + OUTPUT_FORMAT + "\n"
+    "Respond with JSON only."
+)
+
+PROMPT_VERSION = "v2"
+TEMPLATES = {"v1": USER_TEMPLATE_V1, "v2": USER_TEMPLATE}
 
 
 def format_logs(lines: list[str]) -> str:
@@ -27,10 +52,10 @@ def format_logs(lines: list[str]) -> str:
     return "\n".join(f"L{i}: {line}" for i, line in enumerate(lines, start=1))
 
 
-def build_messages(lines: list[str]) -> list[dict]:
+def build_messages(lines: list[str], version: str = PROMPT_VERSION) -> list[dict]:
     return [
         {"role": "system", "content": SYSTEM_PROMPT},
-        {"role": "user", "content": USER_TEMPLATE.format(logs=format_logs(lines))},
+        {"role": "user", "content": TEMPLATES[version].format(logs=format_logs(lines))},
     ]
 
 
