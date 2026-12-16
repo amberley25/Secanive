@@ -27,7 +27,7 @@ All data is **synthetic**, derived from the Astraea Unified Threat Dataset (Apac
 
 - **Adaptive Data:** one refinement run of the training split (20 credits). Only 1 of 2,000 refined rows passed our validation gate (it rewrote 38% of verdicts), so it was rejected; nothing trained on it. Full analysis: `docs/adaptive_data_experiment.md`.
 - **Visualize:** a train-only profile of the dataset (class balance, evidence position, log sources, redactions) was uploaded for analysis in the Adaption app.
-- **AutoScientist:** not run; its price is not exposed by the API and the project ran out of approved budget and time for it.
+- **AutoScientist:** not run; the API exposes no price or estimate, and no paid run was approved.
 
 ## Layout
 
