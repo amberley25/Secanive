@@ -41,11 +41,11 @@ export default function Analytics() {
         </div>
       </>}</Async>
 
-      <h2 className="mb-4 mt-10 flex items-center gap-2 text-sm font-semibold text-ink-2">Model behaviour <span className="text-xs font-normal text-ink-3">· previews with sample data until experiments run</span></h2>
+      <h2 className="mb-4 mt-10 flex items-center gap-2 text-sm font-semibold text-ink-2">Model behaviour <span className="text-xs font-normal text-ink-3">· layout previews with sample data; measured results are on the Evaluation page</span></h2>
       <div className="grid gap-6 xl:grid-cols-3">
         <Card title="Error analysis" provenance="sample"><SampleFrame><HBar data={SAMPLE_ERRORS} x="count" y="type" color={SERIES[1]} height={220} /></SampleFrame></Card>
-        <Card title="Model comparison" provenance="sample"><SampleFrame><GroupedBar data={SAMPLE_METRICS} x="metric" height={220} domain={[0, 1]} series={[{ key: 'A', name: 'A', color: ARM_COLOR.A }, { key: 'B', name: 'B', color: ARM_COLOR.B }, { key: 'C', name: 'C', color: ARM_COLOR.C }]} /></SampleFrame></Card>
-        <Card title="Evaluation trend (dev macro-F1 by step)" provenance="sample"><SampleFrame><Trend data={SAMPLE_TREND} x="step" height={220} domain={[0, 1]} series={[{ key: 'B', name: 'B', color: ARM_COLOR.B }, { key: 'C', name: 'C', color: ARM_COLOR.C }]} /></SampleFrame></Card>
+        <Card title="Model comparison" provenance="sample"><SampleFrame><GroupedBar data={SAMPLE_METRICS} x="metric" height={220} domain={[0, 1]} series={[{ key: 'A', name: 'A', color: ARM_COLOR.A }, { key: 'B', name: 'B', color: ARM_COLOR.B }]} /></SampleFrame></Card>
+        <Card title="Evaluation trend (dev macro-F1 by step)" provenance="sample"><SampleFrame><Trend data={SAMPLE_TREND} x="step" height={220} domain={[0, 1]} series={[{ key: 'B', name: 'B', color: ARM_COLOR.B }]} /></SampleFrame></Card>
       </div>
     </>
   )

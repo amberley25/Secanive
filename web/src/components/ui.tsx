@@ -64,7 +64,8 @@ export function StatusPill({ status }: { status: string }) {
     pending_evaluation: 'text-blue bg-blue/10 border-blue/30', not_trained: 'text-pending bg-pending/10 border-pending/30',
     not_deployed: 'text-pending bg-pending/10 border-pending/30', blocked: 'text-ins bg-ins/10 border-ins/30',
     demo: 'text-violet bg-violet/10 border-violet/30', running: 'text-cyan bg-cyan/10 border-cyan/30',
-    failed: 'text-mal bg-mal/10 border-mal/30', mismatch: 'text-mal bg-mal/10 border-mal/30', missing: 'text-ins bg-ins/10 border-ins/30',
+    failed: 'text-mal bg-mal/10 border-mal/30', rejected: 'text-mal bg-mal/10 border-mal/30', evaluated: 'text-ben bg-ben/10 border-ben/30',
+    evaluation_running: 'text-cyan bg-cyan/10 border-cyan/30', training_running: 'text-cyan bg-cyan/10 border-cyan/30', not_run: 'text-pending bg-pending/10 border-pending/30', mismatch: 'text-mal bg-mal/10 border-mal/30', missing: 'text-ins bg-ins/10 border-ins/30',
   }
   return (
     <span className={clsx('inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] font-medium', map[status] ?? 'text-ink-2 border-line bg-surface-2')}>

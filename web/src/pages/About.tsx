@@ -28,11 +28,11 @@ export default function About() {
         <Section title="What SentinelAI does">
           <p>SentinelAI reads a short window of security log lines and returns one of three verdicts: <b className="text-mal">malicious</b>, <b className="text-ben">benign</b> or <b className="text-ins">insufficient evidence</b>. Every non-benign verdict cites the exact lines that support it.</p>
           <p>The third verdict matters: when the field that would decide the case was never collected, a responsible analyst says so instead of guessing. SentinelAI is trained and scored to do the same.</p>
-          <p>The research question: does Adaption's adaptive data refinement make a compact model (Qwen3.5-0.8B) better at this than a standard fine-tune on the same number of examples, once known dataset shortcuts are removed?</p>
+          <p>The research question: once known dataset shortcuts are removed, how much does a standard LoRA fine-tune improve a compact model (Qwen3.5-2B) at this over the same model with prompting alone? An Adaption Adaptive Data refinement of the training set was also tried and rejected after validation (1 of 2,000 rows passed), so it is reported as a data-quality finding, not a model arm.</p>
         </Section>
         <Section title="Status">
           <ul className="space-y-2">
-            {[['Data audit and frozen splits', 'completed'], ['Website, API and demo analyzer', 'implemented'], ['Base model evaluation', 'pending'], ['Adaption refinement', 'blocked'], ['Fine-tuning arms B and C', 'pending'], ['Hugging Face / Kaggle release', 'pending']].map(([k, s]) => (
+            {[['Data audit and frozen splits', 'completed'], ['Website, API and demo analyzer', 'implemented'], ['Adaption Adaptive Data refinement', 'rejected'], ['Arm A evaluation and arm B LoRA training (Kaggle)', 'running'], ['Hugging Face / Kaggle release', 'pending']].map(([k, s]) => (
               <li key={k} className="flex items-center justify-between gap-3"><span>{k}</span><StatusPill status={s} /></li>))}
           </ul>
         </Section>
@@ -42,7 +42,7 @@ export default function About() {
         <div className="grid items-center gap-3 md:grid-cols-[1fr_auto_1fr_auto_1fr]">
           <div className="space-y-2"><Box title="Web app" sub="React · TypeScript · Vite · Tailwind · Recharts" /><Box title="Browser" sub="talks only to /api, holds no keys" tone="pending" /></div>
           <Arrow />
-          <div className="space-y-2"><Box title="SentinelAI API" sub="FastAPI · src/sentinel/api" tone="blue" /><Box title="Demo analyzer" sub="rules from the data audit" tone="blue" /><Box title="Model inference" sub="pending trained model" tone="pending" /></div>
+          <div className="space-y-2"><Box title="SentinelAI API" sub="FastAPI · src/sentinel/api" tone="blue" /><Box title="Demo analyzer" sub="rules from the data audit" tone="blue" /><Box title="Model answers" sub="recorded Kaggle outputs · optional live model" tone="blue" /></div>
           <Arrow />
           <div className="space-y-2"><Box title="Frozen dataset" sub="data/frozen · Git · read-only" tone="cyan" /><Box title="App database" sub="SQLite local · Supabase migration ready" tone="cyan" /><Box title="Model + experiment registries" sub="models/ · experiments/ · results/" tone="cyan" /></div>
         </div>
@@ -55,18 +55,18 @@ export default function About() {
           <p>Splits are by template, with EDR and Kubernetes sources held out entirely for the unseen-source test. A shortcut gate keeps every rule probe at or below macro-F1 0.40.</p>
         </Section>
         <Section title="Adaptive intelligence methodology">
-          <p><b className="text-ink">Arm A</b>: base model, prompt only. <b className="text-ink">Arm B</b>: LoRA fine-tune on the frozen training set as-is. <b className="text-ink">Arm C</b>: LoRA fine-tune on the same rows after Adaption Adaptive Data refinement, with evidence rules supplied as a Blueprint.</p>
-          <p>B and C share hyperparameters and training size, so any difference comes from the data refinement.</p>
+          <p><b className="text-ink">Arm A</b>: base Qwen3.5-2B, prompt only. <b className="text-ink">Arm B</b>: the same model with a LoRA fine-tune (r 16, 2 epochs, lr 2e-4) on the 2,000 audited training windows. Both use the same prompt (v2), output schema, greedy decoding and evaluation code.</p>
+          <p>Adaption Adaptive Data was run once on the training set (20 credits). Its output changed 38% of verdicts and wrote line numbers as text, so only 1 of 2,000 rows passed validation and it was not used. Details: <span className="mono">docs/adaptive_data_experiment.md</span>.</p>
         </Section>
         <Section title="Evaluation methodology">
-          <p>Macro-F1 across the three verdicts, evidence accuracy (right lines, verbatim quotes), valid-JSON rate, insufficient-evidence F1, and the gap between known-source and unseen-source tests. Unparseable outputs count as errors. Results appear only after runs complete.</p>
+          <p>Macro-F1 across the three verdicts, evidence accuracy (right lines, verbatim quotes), valid-JSON rate, insufficient-evidence F1, and the gap between known-source and unseen-source tests. Unparseable outputs count as errors and stay in the denominator. The app re-scores every recorded answer itself. Results appear only after runs complete.</p>
         </Section>
         <Section id="contract" title="Output contract">
           <p>All arms and the demo analyzer produce the same JSON, validated by <span className="mono">sentinel.schema.check_contract</span>:</p>
           <Code>{CONTRACT}</Code>
         </Section>
         <Section title="Technology stack">
-          <ul className="grid grid-cols-2 gap-1.5">{['Python 3.13 · pandas · scikit-learn', 'FastAPI · Uvicorn · Pydantic', 'SQLite (local) · Supabase Postgres (ready)', 'React 19 · TypeScript · Vite', 'Tailwind CSS 4 · Recharts · lucide', 'pytest · Vitest', 'Qwen3.5-0.8B (planned)', 'Adaption Adaptive Data (planned)'].map(t => <li key={t} className="rounded-md border border-line bg-surface-2/50 px-2.5 py-1.5 text-xs">{t}</li>)}</ul>
+          <ul className="grid grid-cols-2 gap-1.5">{['Python 3.13 · pandas · scikit-learn', 'FastAPI · Uvicorn · Pydantic', 'SQLite (local) · Supabase Postgres (ready)', 'React 19 · TypeScript · Vite', 'Tailwind CSS 4 · Recharts · lucide', 'pytest · Vitest', 'Qwen3.5-2B · LoRA (PEFT) on Kaggle T4', 'Adaption Adaptive Data (tested, rejected)'].map(t => <li key={t} className="rounded-md border border-line bg-surface-2/50 px-2.5 py-1.5 text-xs">{t}</li>)}</ul>
         </Section>
         <Section title="Links">
           <ul className="space-y-2">

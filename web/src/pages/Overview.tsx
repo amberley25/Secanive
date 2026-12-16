@@ -12,7 +12,7 @@ interface OverviewData {
   threat_distribution: { category: string; windows: number }[]
   analyses: { counts: Partial<Record<Verdict, number>>; recent: AnalysisRow[] }
   evaluation: Evaluation
-  models: { id: string; arm: string; name: string; status: string }[]
+  models: { id: string; arm: string; name: string; status: string; macro_f1: Partial<Record<'test_id' | 'test_ood', number>> }[]
   experiments: Experiment[]
   history: { commit: string; date: string; message: string }[]
 }
@@ -69,11 +69,11 @@ export default function Overview() {
               {d.models.map(m => (
                 <li key={m.id} className="flex items-center gap-3">
                   <span className="grid h-8 w-8 place-items-center rounded-lg bg-surface-3 text-xs font-semibold text-ink-2">{m.arm}</span>
-                  <div className="min-w-0 flex-1"><div className="truncate text-sm text-ink">{m.name}</div><div className="text-xs text-ink-3">Macro-F1: —</div></div>
+                  <div className="min-w-0 flex-1"><div className="truncate text-sm text-ink">{m.name}</div><div className="text-xs text-ink-3">Macro-F1: known {m.macro_f1.test_id != null ? m.macro_f1.test_id.toFixed(3) : '—'} · unseen {m.macro_f1.test_ood != null ? m.macro_f1.test_ood.toFixed(3) : '—'}</div></div>
                   <StatusPill status={m.status} />
                 </li>))}
             </ul>
-            <p className="mt-4 text-xs leading-relaxed text-ink-3">No scores are shown until an evaluation run writes results. <Link to="/evaluation" className="text-violet">Evaluation</Link></p>
+            <p className="mt-4 text-xs leading-relaxed text-ink-3">{d.evaluation.has_results ? 'Measured on the frozen test sets and re-scored by this app.' : 'No scores are shown until an evaluation run writes results.'} <Link to="/evaluation" className="text-violet">Evaluation</Link></p>
           </Card>
         </div>
 

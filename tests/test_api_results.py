@@ -135,3 +135,17 @@ def test_models_marked_evaluated_only_from_recorded_predictions(client):
     ms = {m["arm"]: m for m in client.get("/api/models").json()["models"]}
     assert ms["B"]["status"] == "evaluated" and ms["B"]["results"]["test_id"]["macro_f1"] == 1.0
     assert ms["A"]["results"]["test_id"]["invalid_outputs"] == 214
+
+
+def test_every_get_route_answers(client):
+    """Smoke: each parameter-free GET route returns 200 with results present."""
+    import sentinel.api.main as main
+    paths = [r.path for r in main.app.routes if getattr(r, "methods", None) and "GET" in r.methods
+             and "{" not in r.path and r.path.startswith("/api")]
+    assert len(paths) > 10
+    for p in paths:
+        if p == "/api/search":
+            p += "?q=mimikatz"
+        assert client.get(p).status_code == 200, p
+    ov = client.get("/api/overview").json()
+    assert {m["arm"]: m["macro_f1"] for m in ov["models"]}["B"] == {"test_id": 1.0}

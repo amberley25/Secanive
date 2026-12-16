@@ -133,14 +133,15 @@ export function Donut({ data, height = 220, center }: { data: { name: string; va
 }
 
 /** Confusion matrix heat grid (rows = gold, cols = predicted). */
-export function Confusion({ labels, matrix, sample }: { labels: string[]; matrix: number[][]; sample?: boolean }) {
+export function Confusion({ labels, matrix, sample, cols }: { labels: string[]; matrix: number[][]; sample?: boolean; cols?: string[] }) {
+  const colLabels = cols ?? labels
   const max = Math.max(1, ...matrix.flat())
   return (
     <div className="overflow-x-auto">
       <table className="mx-auto border-separate border-spacing-1 text-xs">
         <thead>
-          <tr><th /><th colSpan={labels.length} className="label pb-1 text-center">Predicted</th></tr>
-          <tr><th className="label pr-2 text-right">Gold</th>{labels.map(l => <th key={l} className="px-1 pb-1 font-medium text-ink-2">{l}</th>)}</tr>
+          <tr><th /><th colSpan={colLabels.length} className="label pb-1 text-center">Predicted</th></tr>
+          <tr><th className="label pr-2 text-right">Gold</th>{colLabels.map(l => <th key={l} className="px-1 pb-1 font-medium text-ink-2">{l}</th>)}</tr>
         </thead>
         <tbody>
           {matrix.map((row, i) => (
@@ -149,8 +150,8 @@ export function Confusion({ labels, matrix, sample }: { labels: string[]; matrix
               {row.map((v, j) => {
                 const a = v / max
                 return (
-                  <td key={j} title={`${labels[i]} → ${labels[j]}: ${v}`} className="h-14 w-20 rounded-md text-center font-semibold tabular-nums"
-                    style={{ background: `rgb(${i === j ? '51 140 237' : '235 98 99'} / ${0.08 + a * 0.6})`, color: a > 0.55 ? '#fff' : '#a3aec4', outline: sample ? '1px dashed #e3a33b55' : undefined }}>
+                  <td key={j} title={`${labels[i]} → ${colLabels[j]}: ${v}`} className="h-14 w-20 rounded-md text-center font-semibold tabular-nums"
+                    style={{ background: `rgb(${labels[i] === colLabels[j] ? "51 140 237" : "235 98 99"} / ${0.08 + a * 0.6})`, color: a > 0.55 ? '#fff' : '#a3aec4', outline: sample ? '1px dashed #e3a33b55' : undefined }}>
                     {v}
                   </td>
                 )

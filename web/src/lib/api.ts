@@ -33,9 +33,10 @@ export const api = {
   get: <T,>(p: string) => request<T>(p),
   post: <T,>(p: string, body?: unknown) =>
     request<T>(p, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) }),
-  upload: <T,>(p: string, file: File) => {
+  upload: <T,>(p: string, file: File, fields: Record<string, string> = {}) => {
     const fd = new FormData()
     fd.append('file', file)
+    for (const [k, v] of Object.entries(fields)) fd.append(k, v)
     return request<T>(p, { method: 'POST', body: fd })
   },
   del: <T,>(p: string) => request<T>(p, { method: 'DELETE' }),

@@ -28,7 +28,7 @@ VerdictT = Literal["benign", "malicious", "insufficient_evidence"]
 
 settings = load_settings()
 app = FastAPI(title="SentinelAI API", version="0.1.0",
-              description="Evidence-aware security log triage. Demo analyzer only until a trained model exists.")
+              description="Evidence-aware security log triage: labelled demo analyzer, recorded model answers, optional live model.")
 app.add_middleware(CORSMiddleware, allow_origins=list(settings.cors_origins), allow_methods=["GET", "POST", "DELETE"],
                    allow_headers=["*"])
 
@@ -127,8 +127,10 @@ def overview(store=Depends(get_store)) -> dict:
                     "families": len(dist["families"]), "sources": len(dist["sources_all_lines"])},
         "threat_distribution": _category_counts(dist),
         "analyses": {"counts": _sb(store.counts), "recent": _sb(lambda: store.list(limit=8)), "store": store.kind},
-        "evaluation": reg.evaluation(),
-        "models": [{"id": m["id"], "arm": m["arm"], "name": m["name"], "status": m["status"]} for m in reg.models()["models"]],
+        "evaluation": evaluation(),
+        "models": [{"id": m["id"], "arm": m["arm"], "name": m["name"], "status": m["status"],
+                    "macro_f1": {sp: r["macro_f1"] for sp, r in m.get("results", {}).items() if r["complete"] and sp != "dev"}}
+                   for m in models()["models"]],
         "experiments": exps[-6:],
         "history": ds.history()[:5],
     }
