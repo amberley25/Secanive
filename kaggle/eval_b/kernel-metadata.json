@@ -9,7 +9,8 @@
  "enable_internet": true,
  "machine_shape": "NvidiaTeslaT4",
  "dataset_sources": [
-  "amberleya/sentinelai-eval-bundle"
+  "amberleya/sentinelai-eval-bundle",
+  "amberleya/qwen3-5-2b-hf-mirror"
  ],
  "competition_sources": [],
  "kernel_sources": []

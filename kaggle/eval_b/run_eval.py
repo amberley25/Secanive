@@ -16,7 +16,10 @@ from pathlib import Path
 BUNDLE = next(Path("/kaggle/input").rglob("jobs_a.json")).parent  # bundle root, wherever Kaggle mounts it
 WORK = Path("/kaggle/working")
 REPO = WORK / "repo"
-MODEL = "Qwen/Qwen3.5-2B"
+# Qwen3.5-2B (HF rev 15852e8c) from the private mirror dataset, so no internet is needed.
+_src = next(Path("/kaggle/input").rglob("SOURCE.txt"), None)
+MODEL = str(_src.parent) if _src else "Qwen/Qwen3.5-2B"
+print("model path:", MODEL, flush=True)
 
 if not REPO.exists():
     shutil.copytree(BUNDLE, REPO)
@@ -32,10 +35,13 @@ def sh(cmd):
     subprocess.run(cmd, check=True, cwd=REPO, env=env)
 
 
-sh([sys.executable, "-m", "pip", "install", "-q", "-U", "transformers>=5.27", "peft>=0.22", "accelerate"])
-# Fast kernels for Qwen3.5's linear-attention layers; evaluation still works (slower) if these fail.
-subprocess.run([sys.executable, "-m", "pip", "install", "-q", "flash-linear-attention", "causal-conv1d"], cwd=REPO)
-sh(["nvidia-smi"])
+# Kaggle's preinstalled transformers (5.20) and peft (0.21) support Qwen3.5. Optional fast kernels for
+# its linear-attention layers are tried only if internet is on; evaluation still works without them.
+subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--timeout", "20", "flash-linear-attention", "causal-conv1d"], cwd=REPO)
+import torch
+print("cuda:", torch.cuda.is_available(), torch.cuda.device_count(), flush=True)
+if not torch.cuda.is_available():
+    raise SystemExit("No GPU attached: the Kaggle account needs phone verification. Stopping before any work.")
 
 JOBS_FILE = "jobs_b.json"
 for job in json.loads((REPO / JOBS_FILE).read_text()):
