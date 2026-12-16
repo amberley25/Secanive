@@ -10,7 +10,7 @@ Branch: `claude/project-thread-t0qjv9`. Website work: PR #1 (`claude/project-thr
 | Prompt v2 (explicit JSON contract) for both arms | Done, tested (`docs/prompt_versions.md`) |
 | Evaluation harness `scripts/05_evaluate.py` | Done; smoke-tested on CPU |
 | Metrics `src/sentinel/eval/metrics.py`, report `scripts/07_report.py` | Done; tests pass; sanity check: gold answers score 100% |
-| Fallback-free LoRA trainer `scripts/06_train_lora.py` | Done; smoke-tested on CPU |
+| LoRA trainer `scripts/06_train_lora.py` | Done; smoke-tested on CPU |
 | Kaggle bundle (private dataset `amberleya/sentinelai-eval-bundle`) | Uploaded |
 | Model mirror (private dataset `amberleya/qwen3-5-2b-hf-mirror`, HF rev 15852e8c) | Uploaded, mounts in notebooks |
 | GPU | 2 x T4 confirmed after phone verification (diagnostic notebook) |
