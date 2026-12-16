@@ -205,3 +205,36 @@ def _compare(sa: list[Scored], sb: list[Scored], a: str, b: str) -> dict:
         r = paired_bootstrap(sa, sb, m, n_boot=N_BOOT, seed=0)
         out["metrics"][m] = {"delta": r["delta"], "ci95": list(r["ci95"]), "p_le_0": r["p_le_0"]}
     return out
+
+
+def family_breakdown(p: "Predictions", split: str) -> dict:
+    """Per attack family: how each arm did, and whether the family appears in training.
+
+    Computed from the same re-scored answers as the metrics. A family absent from
+    train.jsonl tests generalisation to new attacks, which macro-F1 alone can hide.
+    """
+    from .taxonomy import FAMILIES
+    train_fams = {w["family"] for w in p.ds.windows("train")}
+    gold = {w["window_id"]: w for w in p.ds.windows(split)}
+    arms = [a for a in p.arms_for(split) if p.recomputed(a, split)["coverage"]["complete"]]
+    rows: dict[str, dict] = {}
+    for a in arms:
+        for s in p.scored(a, split):
+            fam = gold[s.window_id]["family"]
+            r = rows.setdefault(fam, {"family": fam, "title": FAMILIES.get(fam, {}).get("title", fam),
+                                      "in_train": fam in train_fams, "arms": {}})
+            c = r["arms"].setdefault(a, {v: {"n": 0, "correct": 0} for v in ("malicious", "insufficient_evidence", "benign")}
+                                     | {"called_benign_on_malicious": 0})
+            c[s.gold]["n"] += 1
+            c[s.gold]["correct"] += s.pred == s.gold
+            c["called_benign_on_malicious"] += s.gold == "malicious" and s.pred == "benign"
+    out = sorted(rows.values(), key=lambda r: (r["in_train"], r["family"]))
+    unseen = {}
+    for a in arms:
+        n = sum(r["arms"][a]["malicious"]["n"] for r in out if not r["in_train"] and a in r["arms"])
+        k = sum(r["arms"][a]["malicious"]["correct"] for r in out if not r["in_train"] and a in r["arms"])
+        seen_n = sum(r["arms"][a]["malicious"]["n"] for r in out if r["in_train"] and a in r["arms"])
+        seen_k = sum(r["arms"][a]["malicious"]["correct"] for r in out if r["in_train"] and a in r["arms"])
+        unseen[a] = {"unseen_malicious_n": n, "unseen_malicious_detected": k,
+                     "seen_malicious_n": seen_n, "seen_malicious_detected": seen_k}
+    return {"split": split, "arms": arms, "families": out, "summary": unseen}

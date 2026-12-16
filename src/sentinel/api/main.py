@@ -18,7 +18,7 @@ from .dataset import DATASET_ID, SPLITS, DatasetService
 from .db import AnalysisStore
 from .indicators import extract, redactions
 from .inference import LiveModel, ModelUnavailable, model_window_result
-from .predictions import Predictions
+from .predictions import family_breakdown, Predictions
 from .registry import Registry
 from .settings import load_settings
 from .supabase_store import SupabaseError, SupabaseStore
@@ -444,6 +444,7 @@ def start_experiment(exp_id: str) -> dict:
 def evaluation() -> dict:
     out = reg.evaluation(preds.available())
     out["comparisons"] = {sp: c for sp in ("dev", "test_id", "test_ood") if (c := preds.comparison(sp))}
+    out["by_family"] = {sp: family_breakdown(preds, sp) for sp in ("test_id", "test_ood") if preds.arms_for(sp)}
     return out
 
 

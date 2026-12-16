@@ -5,7 +5,7 @@ import { ARM_COLOR } from '../components/charts'
 import { useApi } from '../lib/api'
 import type { Model, ModelResult, ModelsResponse } from '../lib/types'
 
-const PIPE: [string, string][] = [['Data frozen and audited', 'completed'], ['Adaption refinement tested', 'rejected'], ['Arm A evaluated, arm B trained (Kaggle)', 'running'], ['Results re-scored in the app', 'pending'], ['Published (HF, Kaggle)', 'pending']]
+const PIPE: [string, string][] = [['Data frozen and audited', 'completed'], ['Adaption refinement tested', 'rejected'], ['Arm A evaluated, arm B trained (Kaggle)', 'completed'], ['Results re-scored in the app', 'pending'], ['Published (HF, Kaggle)', 'pending']]
 const pctv = (x?: number | null) => (x == null ? '—' : `${(100 * x).toFixed(1)}%`)
 const res = (m: Model, sp: 'test_id' | 'test_ood', k: keyof ModelResult) => { const r = m.results?.[sp]; return r && r.complete ? pctv(r[k] as number) : '—' }
 

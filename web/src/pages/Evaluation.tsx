@@ -6,7 +6,7 @@ import { Async, Card, EmptyState, Notice, PageHeader, ProvenanceBadge, Segmented
 import { DATASET, useApi } from '../lib/api'
 import { f3, splitLabel, verdictLabel } from '../lib/format'
 import { SAMPLE_CONFUSION, SAMPLE_ID_OOD, SAMPLE_METRICS } from '../lib/sample'
-import { VERDICTS, type ArmResult, type Evaluation as Ev, type Split, type Summary } from '../lib/types'
+import { VERDICTS, type ArmResult, type Evaluation as Ev, type FamilyBreakdown, type Split, type Summary } from '../lib/types'
 
 const SAMPLE_ARMS = [{ key: 'A', name: 'A · Base', color: ARM_COLOR.A }, { key: 'B', name: 'B · Fine-tuned', color: ARM_COLOR.B }]
 const pctv = (x: number | null | undefined) => (x == null ? '—' : `${(100 * x).toFixed(1)}%`)
@@ -77,6 +77,7 @@ function Measured({ e }: { e: Ev }) {
   return <>
     <Notice kind="info" title="Measured results.">Scores below are recomputed by this app from the recorded raw model outputs in <span className="mono">results/</span>. Browse individual answers in the <Link to="/evidence" className="text-violet">Evidence Explorer</Link>.</Notice>
     {(['A', 'B'] as const).filter(a => !e.results.some(r => r.arm === a && r.split !== 'dev')).map(a => <div key={a} className="mt-3"><Notice kind="pending" title={`Arm ${a} has no test-set results yet.`}>{a === 'B' ? 'The fine-tuned model is still training or being evaluated. Its scores and the A vs B comparison appear here when its raw outputs are committed.' : 'Base-model results appear here when its raw outputs are committed.'}</Notice></div>)}
+    <GeneralisationCaveat e={e} />
     {incomplete.length > 0 && <div className="mt-3"><Notice kind="warn" title="Incomplete prediction files.">{incomplete.map(r => `${r.arm}/${r.split}: ${r.coverage.predicted} of ${r.coverage.split_size} windows`).join('; ')}. These are not compared.</Notice></div>}
 
     <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -123,6 +124,8 @@ function Measured({ e }: { e: Ev }) {
       {rows.map(r => <ConfusionCard key={r.arm} r={r} />)}
     </div>
 
+    {e.by_family?.[split] && <FamilyCard b={e.by_family[split]!} />}
+
     <Card className="mt-6" title="Per-class scores" subtitle={splitLabel(split)} provenance="real" pad={false}>
       <Table head={['Arm', 'Class', 'Support', 'Precision', 'Recall', 'F1']}>
         {rows.flatMap(r => VERDICTS.map(v => {
@@ -155,6 +158,38 @@ function Measured({ e }: { e: Ev }) {
       </Table>
     </Card>
   </>
+}
+
+const frac = (k: number, n: number) => (n ? `${k}/${n} (${Math.round((100 * k) / n)}%)` : '—')
+
+function GeneralisationCaveat({ e }: { e: Ev }) {
+  // Data-driven: shown whenever an arm detects under half of the malicious windows from attack families absent in training.
+  const lines = (['test_id', 'test_ood'] as Split[]).flatMap(sp => {
+    const b = e.by_family?.[sp]
+    if (!b) return []
+    return Object.entries(b.summary).filter(([, v]) => v.unseen_malicious_n > 0 && v.unseen_malicious_detected / v.unseen_malicious_n < 0.5)
+      .map(([a, v]) => `Arm ${a}, ${splitLabel(sp)}: ${frac(v.unseen_malicious_detected, v.unseen_malicious_n)} of malicious windows from attack families absent in training detected` +
+        (v.seen_malicious_n ? `, vs ${frac(v.seen_malicious_detected, v.seen_malicious_n)} for families seen in training` : ''))
+  })
+  if (!lines.length) return null
+  return <div className="mt-3"><Notice kind="warn" title="Read this before the headline numbers: new attack families are missed.">
+    <ul className="mt-1 list-disc space-y-0.5 pl-5">{lines.map(l => <li key={l}>{l}.</li>)}</ul>
+    <p className="mt-1.5">Macro-F1 can rise while attack detection on new families does not: gains there come from valid output and benign answers. See the per-family table below and <span className="mono">docs/results.md</span>.</p>
+  </Notice></div>
+}
+
+function FamilyCard({ b }: { b: FamilyBreakdown }) {
+  return <Card className="mt-6" title="Detection by attack family" subtitle={`${splitLabel(b.split)} · malicious windows called malicious, per arm; families absent from training are marked`} provenance="real" pad={false}>
+    <Table head={['Attack family', 'In training?', ...b.arms.flatMap(a => [`${a}: malicious detected`, `${a}: insufficient found`])]}>
+      {b.families.filter(f => Object.values(f.arms).some(c => c.malicious.n || c.insufficient_evidence.n)).map(f => <tr key={f.family} className={f.in_train ? '' : 'bg-ins/[0.04]'}>
+        <Td className="text-ink">{f.title} <span className="mono text-[10px] text-ink-3">{f.family}</span></Td>
+        <Td>{f.in_train ? 'yes' : <span className="font-medium text-ins">no (new family)</span>}</Td>
+        {b.arms.flatMap(a => { const c = f.arms[a]; return [
+          <Td key={a + 'm'} className={`tabular-nums ${c && c.malicious.n && c.malicious.correct / c.malicious.n < 0.5 ? 'text-mal' : ''}`}>{c ? frac(c.malicious.correct, c.malicious.n) : '—'}</Td>,
+          <Td key={a + 'i'} className="tabular-nums">{c ? frac(c.insufficient_evidence.correct, c.insufficient_evidence.n) : '—'}</Td>] })}
+      </tr>)}
+    </Table>
+  </Card>
 }
 
 function Delta({ id, d }: { id: string; d: { delta: number; ci95: [number, number] } }) {

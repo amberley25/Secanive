@@ -1,40 +1,61 @@
 {
-  "_comment": "Metadata only. Weights are never committed. The API marks an arm 'evaluated' only when its recorded test-set predictions exist under results/ and are re-scored by the app.",
-  "updated": "2026-12-16",
-  "models": [
-    {
-      "id": "arm-a-base",
-      "arm": "A",
-      "name": "Base Qwen3.5-2B (no fine-tuning)",
-      "base_model": "Qwen/Qwen3.5-2B",
-      "version": "HF rev 15852e8c",
-      "training": "none",
-      "status": "evaluation_running",
-      "status_note": "Evaluated on Kaggle (private notebook sentinelai-arm-a-eval, 2 x T4) on dev, test_id and test_ood. Scores appear only once the raw predictions are committed to results/kaggle/A/.",
-      "artifact": {"location": "external", "uri": "https://huggingface.co/Qwen/Qwen3.5-2B", "verified": false},
-      "config": {"method": "none", "prompt": "prompt v2 (sentinel.schema, identical for both arms)", "decoding": "greedy, thinking disabled", "params": "2.27B"},
-      "deployment": "not_deployed"
-    },
-    {
-      "id": "arm-b-standard-sft",
-      "arm": "B",
-      "name": "Standard fine-tuned Qwen3.5-2B (LoRA)",
-      "base_model": "Qwen/Qwen3.5-2B",
-      "version": null,
-      "training": "LoRA SFT on data/frozen/train.jsonl as-is (2,000 audited windows)",
-      "status": "training_running",
-      "status_note": "Trained and evaluated on Kaggle (private notebook sentinelai-arm-b-train-eval, 2 x T4). The adapter is not published; publishing needs the owner's approval.",
-      "artifact": null,
-      "config": {"method": "LoRA SFT", "train_rows": 2000, "lora_r": 16, "lora_alpha": 32, "lora_dropout": 0.05, "epochs": 2, "lr": 2e-4, "max_len": 1280, "seed": 20261216, "prompt": "prompt v2", "decoding": "greedy, thinking disabled"},
-      "deployment": "not_deployed"
-    }
-  ],
-  "rejected": [
-    {
-      "id": "arm-c-adaption-sft",
-      "arm": "C",
-      "name": "Adaption-refined fine-tune (not trained)",
-      "reason": "Adaption Adaptive Data was run once (20 credits). Only 1 of 2,000 refined rows passed validation (38% of verdicts changed, line numbers written as text). The refined data was rejected and never used. Write-up: docs/adaptive_data_experiment.md."
-    }
-  ]
+ "_comment": "Metadata only. Weights are never committed. The API marks an arm 'evaluated' only when its recorded test-set predictions exist under results/ and are re-scored by the app.",
+ "updated": "2026-12-16",
+ "models": [
+  {
+   "id": "arm-a-base",
+   "arm": "A",
+   "name": "Base Qwen3.5-2B (no fine-tuning)",
+   "base_model": "Qwen/Qwen3.5-2B",
+   "version": "HF rev 15852e8c",
+   "training": "none",
+   "status": "evaluated",
+   "status_note": "Evaluated on Kaggle (private notebook sentinelai-arm-a-eval, T4) on dev, test_id and test_ood. Raw outputs in results/kaggle/A/.",
+   "artifact": {
+    "location": "external",
+    "uri": "https://huggingface.co/Qwen/Qwen3.5-2B",
+    "verified": false
+   },
+   "config": {
+    "method": "none",
+    "prompt": "prompt v2 (sentinel.schema, identical for both arms)",
+    "decoding": "greedy, thinking disabled",
+    "params": "2.27B"
+   },
+   "deployment": "not_deployed"
+  },
+  {
+   "id": "arm-b-standard-sft",
+   "arm": "B",
+   "name": "Standard fine-tuned Qwen3.5-2B (LoRA)",
+   "base_model": "Qwen/Qwen3.5-2B",
+   "version": "run 5 (250 steps, 2 epochs)",
+   "training": "LoRA SFT on data/frozen/train.jsonl as-is (2,000 audited windows)",
+   "status": "evaluated",
+   "status_note": "Trained and evaluated on Kaggle (private notebook sentinelai-arm-b-train-eval, T4; 250 steps in 4,910 s). Strong on attack families seen in training, but called every malicious window from families absent in training benign. The adapter is not published; publishing needs the owner's approval. See docs/results.md.",
+   "artifact": null,
+   "config": {
+    "method": "LoRA SFT",
+    "train_rows": 2000,
+    "lora_r": 16,
+    "lora_alpha": 32,
+    "lora_dropout": 0.05,
+    "epochs": 2,
+    "lr": 0.0002,
+    "max_len": 1280,
+    "seed": 20261216,
+    "prompt": "prompt v2",
+    "decoding": "greedy, thinking disabled"
+   },
+   "deployment": "not_deployed"
+  }
+ ],
+ "rejected": [
+  {
+   "id": "arm-c-adaption-sft",
+   "arm": "C",
+   "name": "Adaption-refined fine-tune (not trained)",
+   "reason": "Adaption Adaptive Data was run once (20 credits). Only 1 of 2,000 refined rows passed validation (38% of verdicts changed, line numbers written as text). The refined data was rejected and never used. Write-up: docs/adaptive_data_experiment.md."
+  }
+ ]
 }

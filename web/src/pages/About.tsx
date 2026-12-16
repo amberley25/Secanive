@@ -32,7 +32,7 @@ export default function About() {
         </Section>
         <Section title="Status">
           <ul className="space-y-2">
-            {[['Data audit and frozen splits', 'completed'], ['Website, API and demo analyzer', 'implemented'], ['Adaption Adaptive Data refinement', 'rejected'], ['Arm A evaluation and arm B LoRA training (Kaggle)', 'running'], ['Hugging Face / Kaggle release', 'pending']].map(([k, s]) => (
+            {[['Data audit and frozen splits', 'completed'], ['Website, API and demo analyzer', 'implemented'], ['Adaption Adaptive Data refinement', 'rejected'], ['Arm A evaluation and arm B LoRA training (Kaggle)', 'completed'], ['Hugging Face / Kaggle release', 'pending']].map(([k, s]) => (
               <li key={k} className="flex items-center justify-between gap-3"><span>{k}</span><StatusPill status={s} /></li>))}
           </ul>
         </Section>

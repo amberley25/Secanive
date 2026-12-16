@@ -75,6 +75,13 @@ export interface Comparison { a: string; b: string; n: number; metrics: Record<s
 export interface Evaluation {
   metrics: Metric[]; results: ArmResult[]; has_results: boolean; has_dev_only: boolean; status: string; note: string | null
   comparisons: Partial<Record<Split, Comparison>>
+  by_family?: Partial<Record<Split, FamilyBreakdown>>
+}
+export interface FamilyArmCounts { malicious: { n: number; correct: number }; insufficient_evidence: { n: number; correct: number }; benign: { n: number; correct: number }; called_benign_on_malicious: number }
+export interface FamilyBreakdown {
+  split: Split; arms: string[]
+  families: { family: string; title: string; in_train: boolean; arms: Record<string, FamilyArmCounts> }[]
+  summary: Record<string, { unseen_malicious_n: number; unseen_malicious_detected: number; seen_malicious_n: number; seen_malicious_detected: number }>
 }
 export interface QuoteCheck { line: number; quote: string; in_range: boolean; verified: boolean; is_gold_line: boolean }
 export interface ArmPrediction {

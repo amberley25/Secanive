@@ -193,3 +193,12 @@ def test_live_model_valid_garbage_and_timeout(client):
         assert resp.status_code == 504
     finally:
         main.live = old
+
+
+def test_family_breakdown_marks_families_absent_from_training(client):
+    b = client.get("/api/evaluation").json()["by_family"]["test_id"]
+    fams = {f["family"]: f for f in b["families"]}
+    assert fams["azure_contributor_grant"]["in_train"] is False
+    assert all(f["in_train"] for k, f in fams.items() if k != "azure_contributor_grant")
+    s = b["summary"]["B"]                      # B = gold answers in this fixture
+    assert s["unseen_malicious_detected"] == s["unseen_malicious_n"] == 76
