@@ -12,10 +12,11 @@ from .settings import Settings
 
 METRICS = [
     {"id": "macro_f1", "name": "Macro-F1", "desc": "Mean F1 over benign, malicious and insufficient_evidence."},
-    {"id": "evidence_accuracy", "name": "Evidence accuracy", "desc": "Share of non-benign windows where the cited line numbers equal the gold evidence lines and quotes are verbatim."},
-    {"id": "valid_json", "name": "Valid JSON", "desc": "Share of outputs that parse and satisfy the output contract (sentinel.schema.check_contract)."},
-    {"id": "insufficient_f1", "name": "Insufficient-evidence F1", "desc": "F1 of the insufficient_evidence class alone."},
-    {"id": "quote_validity", "name": "Quote validity", "desc": "Share of cited quotes that appear verbatim in the cited line."},
+    {"id": "evidence_accuracy", "name": "Evidence accuracy", "desc": "Share of malicious and insufficient-evidence windows where the cited line numbers equal the gold evidence lines."},
+    {"id": "valid_json_rate", "name": "Valid JSON", "desc": "Share of outputs that parse and satisfy the output contract (sentinel.schema.check_contract)."},
+    {"id": "insufficient_recall", "name": "Insufficient recall", "desc": "Share of insufficient-evidence windows the model flagged as such."},
+    {"id": "quote_verbatim_rate", "name": "Verbatim quotes", "desc": "Share of answers citing evidence whose quotes all appear verbatim in the cited lines."},
+    {"id": "confident_wrong_rate_on_insufficient", "name": "Confident wrong calls", "desc": "Share of insufficient-evidence windows answered malicious or benign."},
 ]
 
 
@@ -33,16 +34,12 @@ class Registry:
     def experiments(self) -> dict:
         return _read(self.s.experiments_registry) or {"experiments": []}
 
-    def evaluation(self) -> dict:
-        results = []
-        d = self.s.results_dir
-        if d.exists():
-            for p in sorted(d.glob("*/*.json")):
-                try:
-                    r = json.loads(p.read_text())
-                except json.JSONDecodeError:
-                    continue
-                results.append({"arm": p.parent.name, "split": p.stem, "path": str(p.relative_to(self.s.repo_root)), **r})
-        return {"metrics": METRICS, "results": results, "has_results": bool(results),
-                "status": "measured" if results else "pending",
-                "note": None if results else "No model has been evaluated yet. Scores appear here only after an evaluation run writes results/<arm>/<split>.json."}
+    def evaluation(self, available: list[dict]) -> dict:
+        """Measured results only: (arm, split) pairs with a predictions file written by the harness."""
+        results = [{"arm": a["arm"], "name": a["name"], "split": a["split"], "path": a["path"],
+                    "metrics": a["metrics"], "derived": a["derived"]} for a in available]
+        tests = [r for r in results if r["split"] in ("test_id", "test_ood")]
+        return {"metrics": METRICS, "results": results, "has_results": bool(tests), "has_dev_only": bool(results) and not tests,
+                "status": "measured" if tests else "pending",
+                "note": None if tests else "No model has been evaluated on the test sets yet. Scores appear here only after "
+                                           "the evaluation harness writes results/kaggle/<arm>/<split>.predictions.jsonl."}

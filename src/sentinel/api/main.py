@@ -5,7 +5,7 @@ from collections import Counter
 from functools import lru_cache
 from typing import Literal
 
-from fastapi import Depends, FastAPI, File, Header, HTTPException, Query, UploadFile
+from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Query, UploadFile
 from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
@@ -16,6 +16,8 @@ from . import analyzer
 from .dataset import DATASET_ID, SPLITS, DatasetService
 from .db import AnalysisStore
 from .indicators import extract, redactions
+from .inference import LiveModel, ModelUnavailable, model_window_result
+from .predictions import Predictions
 from .registry import Registry
 from .settings import load_settings
 from .supabase_store import SupabaseError, SupabaseStore
@@ -31,6 +33,8 @@ app.add_middleware(CORSMiddleware, allow_origins=list(settings.cors_origins), al
                    allow_headers=["*"])
 
 ds = DatasetService(settings)
+preds = Predictions(settings.results_dir, ds)
+live = LiveModel()
 
 
 @app.on_event("startup")
@@ -38,6 +42,7 @@ def _warm_cache() -> None:
     """Pre-compute the slow demo-rule sweep in the background so the Dataset page opens fast."""
     import threading
     threading.Thread(target=lambda: _rule_sweep(), daemon=True).start()
+    live.load_async()
 reg = Registry(settings)
 local_store = AnalysisStore(settings.db_path)
 local_store.kind = "sqlite"  # type: ignore[attr-defined]
@@ -74,19 +79,24 @@ def health() -> dict:
 @app.get("/api/status")
 def status() -> dict:
     """Capability matrix: what is implemented, what is demo, what is pending."""
-    models = reg.models()["models"]
-    ev = reg.evaluation()
+    ev = evaluation()
     return {
-        "analyzer": {"mode": "demo", "id": analyzer.ANALYZER_ID, "model_available": any(m["status"] == "deployed" for m in models)},
+        "analyzer": {"mode": "model" if live.state == "ready" else "demo", "id": analyzer.ANALYZER_ID,
+                     "model_available": live.state == "ready"},
+        "live_model": live.info(),
+        "recorded_predictions": [{"arm": a["arm"], "split": a["split"]} for a in preds.available()],
         "training_enabled": False,
         "database": {"local": "sqlite", "supabase_configured": bool(settings.supabase_url and settings.supabase_publishable_key)},
         "capabilities": [
             {"id": "dataset_metadata", "name": "Dataset metadata, manifest and integrity check", "state": "implemented"},
             {"id": "dataset_browser", "name": "Window search and evidence explorer", "state": "implemented"},
             {"id": "analysis_history", "name": "Analysis history (local database)", "state": "implemented"},
-            {"id": "analyzer", "name": "Log analysis", "state": "demo"},
+            {"id": "analyzer", "name": "Log analysis (demo rules)", "state": "demo"},
+            {"id": "live_model", "name": "Live model inference", "state": "implemented" if live.state == "ready" else "pending"},
+            {"id": "recorded", "name": "Recorded model outputs on test windows",
+             "state": "implemented" if preds.available() else "pending"},
             {"id": "threat_intel", "name": "Threat intelligence from dataset templates", "state": "implemented"},
-            {"id": "models", "name": "Model laboratory", "state": "pending"},
+            {"id": "models", "name": "Model laboratory", "state": "implemented" if ev["has_results"] else "pending"},
             {"id": "training", "name": "Training and refinement runs", "state": "pending"},
             {"id": "evaluation", "name": "Evaluation scores", "state": "implemented" if ev["has_results"] else "pending"},
             {"id": "auth", "name": "User accounts + cloud history (Supabase)",
@@ -173,6 +183,7 @@ def window(dataset_id: str, window_id: str) -> dict:
                    "is_evidence": i in w["evidence_lines"]} for i, x in enumerate(w["lines"], start=1)],
         "gold": gold.to_dict() if gold else None, "gold_contract_errors": errors,
         "prompt": w["messages"],
+        "model_predictions": preds.for_window(w),
         "demo_analysis": {"verdict": demo["output"]["verdict"], "agrees_with_label": demo["output"]["verdict"] == w["verdict"],
                           "rules_fired": demo["rules_fired"]},
         "trace": {"special_line_id": w.get("special_line_id"), "benign_line_ids": w.get("benign_line_ids", []),
@@ -239,9 +250,10 @@ def _uuid(aid: str) -> None:
 
 class AnalyzeIn(BaseModel):
     text: str = Field(..., min_length=1, max_length=200_000)
+    analyzer: Literal["demo", "model"] = "demo"
 
 
-def _run(lines: list[str], kind: str, filename: str | None, store) -> dict:
+def _run(lines: list[str], kind: str, filename: str | None, store, use_model: bool = False) -> dict:
     lines = [x for x in (y.rstrip("\r") for y in lines) if x.strip()]
     if not lines:
         raise HTTPException(422, "no non-empty log lines found")
@@ -250,21 +262,46 @@ def _run(lines: list[str], kind: str, filename: str | None, store) -> dict:
     too_long = [i for i, x in enumerate(lines, 1) if len(x) > 4000]
     if too_long:
         raise HTTPException(422, f"line {too_long[0]} is longer than 4000 characters")
-    wins = [analyzer.analyze_window(w) for w in analyzer.split_windows(lines)]
+    chunks = analyzer.split_windows(lines)
+    if use_model:
+        if live.state != "ready":
+            raise HTTPException(503, f"The model is not available ({live.state.replace('_', ' ')}). "
+                                     "Use the demo analyzer, which is labelled as such.")
+        if len(chunks) > 4:
+            raise HTTPException(413, "live model analysis accepts at most 32 lines (4 windows) per request")
+        wins = []
+        for w in chunks:
+            try:
+                raw, secs = live.generate(w)
+            except TimeoutError as e:
+                raise HTTPException(504, str(e)) from None
+            except ModelUnavailable as e:
+                raise HTTPException(503, str(e)) from None
+            wins.append(model_window_result(w, raw, secs, live))
+        aid, mode = f"model-{live.arm}", "model"
+    else:
+        wins = [analyzer.analyze_window(w) for w in chunks]
+        aid, mode = analyzer.ANALYZER_ID, "demo"
     order = {"malicious": 2, "insufficient_evidence": 1, "benign": 0}
-    verdict = max((w["output"]["verdict"] for w in wins), key=order.__getitem__)
+    valid = [w["output"]["verdict"] for w in wins if w["output"]]
+    verdict = max(valid, key=order.__getitem__) if valid else None
+    meta = {"created_at": None, "input_kind": kind, "filename": filename, "n_lines": len(lines),
+            "n_windows": len(wins), "analyzer": aid, "mode": mode}
+    if verdict is None:  # no valid answer at all: return it, but store no verdict we do not have
+        return {**meta, "id": None, "verdict": None, "windows": wins, "store": None, "saved": False}
     row = _sb(lambda: store.add(input_kind=kind, filename=filename, n_lines=len(lines), windows=wins,
-                                verdict=verdict, analyzer=analyzer.ANALYZER_ID, mode="demo"))
-    return {**row, "windows": wins, "store": store.kind}
+                                verdict=verdict, analyzer=aid, mode=mode))
+    return {**row, "windows": wins, "store": store.kind, "saved": True}
 
 
 @app.post("/api/analyze")
 def analyze(body: AnalyzeIn, store=Depends(get_store)) -> dict:
-    return _run(body.text.split("\n"), "paste", None, store)
+    return _run(body.text.split("\n"), "paste", None, store, body.analyzer == "model")
 
 
 @app.post("/api/analyze/upload")
-async def analyze_upload(file: UploadFile = File(...), store=Depends(get_store)) -> dict:
+async def analyze_upload(file: UploadFile = File(...), analyzer_kind: str = Form("demo", alias="analyzer"),
+                         store=Depends(get_store)) -> dict:
     name = file.filename or "upload"
     ext = "." + name.rsplit(".", 1)[-1].lower() if "." in name else ""
     if ext not in ALLOWED_EXT:
@@ -291,7 +328,7 @@ async def analyze_upload(file: UploadFile = File(...), store=Depends(get_store))
                 raise HTTPException(422, f"line {i} is not valid JSON") from None
             out.append(obj.get("text") or obj.get("message") or json.dumps(obj) if isinstance(obj, dict) else str(obj))
         lines = out
-    return _run(lines, "upload", name, store)
+    return _run(lines, "upload", name, store, analyzer_kind == "model")
 
 
 @app.get("/api/analyses")
@@ -377,7 +414,24 @@ def start_experiment(exp_id: str) -> dict:
 
 @app.get("/api/evaluation")
 def evaluation() -> dict:
-    return reg.evaluation()
+    out = reg.evaluation(preds.available())
+    out["comparisons"] = {sp: c for sp in ("dev", "test_id", "test_ood") if (c := preds.comparison(sp))}
+    return out
+
+
+# ------------------------------------------------------------------ recorded model predictions
+@app.get("/api/results")
+def results() -> list[dict]:
+    return preds.available()
+
+
+@app.get("/api/results/windows")
+def result_windows(split: str = "test_id", arm: str | None = None,
+                   outcome: Literal["correct", "wrong", "invalid", "disagree"] | None = None,
+                   gold: VerdictT | None = None, page: int = Query(1, ge=1), page_size: int = Query(25, ge=1, le=100)) -> dict:
+    if split not in SPLITS:
+        raise HTTPException(422, f"split must be one of {SPLITS}")
+    return preds.browse(split, arm, outcome, gold, page, page_size)
 
 
 # ------------------------------------------------------------------ search

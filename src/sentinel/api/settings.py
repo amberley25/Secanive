@@ -46,7 +46,7 @@ def load_settings() -> Settings:
         raw_dir=root / "data" / "raw",
         models_registry=root / "models" / "registry.json",
         experiments_registry=root / "experiments" / "registry.json",
-        results_dir=root / "results",
+        results_dir=Path(os.environ.get("SENTINEL_RESULTS_DIR", root / "results")),
         db_path=Path(os.environ.get("SENTINEL_DB_PATH", root / "var" / "sentinel.db")),
         max_upload_bytes=int(os.environ.get("SENTINEL_MAX_UPLOAD_BYTES", 1_000_000)),
         max_upload_lines=int(os.environ.get("SENTINEL_MAX_UPLOAD_LINES", 400)),
