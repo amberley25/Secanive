@@ -16,7 +16,7 @@ METRICS = [
     {"id": "valid_json_rate", "name": "Valid JSON", "desc": "Share of outputs that parse and satisfy the output contract (sentinel.schema.check_contract)."},
     {"id": "insufficient_recall", "name": "Insufficient recall", "desc": "Share of insufficient-evidence windows the model flagged as such."},
     {"id": "quote_verbatim_rate", "name": "Verbatim quotes", "desc": "Share of answers citing evidence whose quotes all appear verbatim in the cited lines."},
-    {"id": "confident_wrong_rate_on_insufficient", "name": "Confident wrong calls", "desc": "Share of insufficient-evidence windows answered malicious or benign."},
+    {"id": "confident_wrong_on_insufficient", "name": "Confident wrong calls", "desc": "Share of insufficient-evidence windows answered malicious or benign."},
 ]
 
 

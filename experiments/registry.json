@@ -1,28 +1,127 @@
 {
-  "_comment": "Metadata only. Completed entries mirror docs/experiment_log.md. Planned entries carry no results.",
-  "updated": "2026-12-15",
-  "training_enabled_in_app": false,
-  "experiments": [
-    {"id": "exp-001", "name": "Download Astraea (pinned)", "kind": "data", "status": "completed", "date": "2026-12-15",
-     "commit": "64c7da4+", "command": "python scripts/00_download.py --revision 763ec1eb28c2df7b99e796244f1a57fc295be3dc",
-     "outcome": "4 parquet files, sha256 recorded in data/raw/manifest.json (local only)", "credits": 0},
-    {"id": "exp-002", "name": "Build frozen splits + shortcut gate", "kind": "data", "status": "completed", "date": "2026-12-15",
-     "commit": "613b641", "command": "python scripts/02_build_splits.py",
-     "outcome": "train 2000 / dev 234 / test_id 642 / test_ood 800; gate passed (max 0.37 <= 0.40); rebuild byte-identical", "credits": 0},
-    {"id": "exp-003", "name": "Unit and leakage tests", "kind": "test", "status": "completed", "date": "2026-12-15",
-     "commit": "613b641", "command": "pytest", "outcome": "33 passed", "credits": 0},
-    {"id": "exp-010", "name": "Arm A: base model evaluation", "kind": "evaluation", "status": "planned", "gate": "G5",
-     "config": {"model": "Qwen/Qwen3.5-0.8B", "splits": ["test_id", "test_ood"], "decoding": "greedy"},
-     "resources": {"compute": "Kaggle GPU (planned)", "adaption_credits": 0}, "outcome": null},
-    {"id": "exp-011", "name": "Adaption refinement pilot", "kind": "refinement", "status": "blocked", "gate": "G3",
-     "blocked_by": "Owner approval for credit spend; API host not allowlisted",
-     "config": {"input": "data/frozen/train.jsonl (sample)", "estimate_first": true},
-     "resources": {"compute": "Adaption platform", "adaption_credits": "unknown until an estimate=True call is approved"}, "outcome": null},
-    {"id": "exp-012", "name": "Arm B: standard LoRA SFT", "kind": "training", "status": "planned", "gate": "G5",
-     "config": {"base_model": "Qwen/Qwen3.5-0.8B", "method": "LoRA", "train_rows": 2000},
-     "resources": {"compute": "Kaggle GPU or AutoScientist raw mode (planned)", "adaption_credits": "unknown"}, "outcome": null},
-    {"id": "exp-013", "name": "Arm C: Adaption-refined LoRA SFT", "kind": "training", "status": "planned", "gate": "G4+G5",
-     "config": {"base_model": "Qwen/Qwen3.5-0.8B", "method": "LoRA", "train_rows": 2000, "refinement": "Adaption Adaptive Data"},
-     "resources": {"compute": "AutoScientist or Kaggle GPU (planned)", "adaption_credits": "unknown"}, "outcome": null}
-  ]
+ "_comment": "Metadata only. Completed entries mirror docs/experiment_log.md. Planned entries carry no results.",
+ "updated": "2026-12-16",
+ "training_enabled_in_app": false,
+ "experiments": [
+  {
+   "id": "exp-001",
+   "name": "Download Astraea (pinned)",
+   "kind": "data",
+   "status": "completed",
+   "date": "2026-12-15",
+   "commit": "64c7da4+",
+   "command": "python scripts/00_download.py --revision 763ec1eb28c2df7b99e796244f1a57fc295be3dc",
+   "outcome": "4 parquet files, sha256 recorded in data/raw/manifest.json (local only)",
+   "credits": 0
+  },
+  {
+   "id": "exp-002",
+   "name": "Build frozen splits + shortcut gate",
+   "kind": "data",
+   "status": "completed",
+   "date": "2026-12-15",
+   "commit": "613b641",
+   "command": "python scripts/02_build_splits.py",
+   "outcome": "train 2000 / dev 234 / test_id 642 / test_ood 800; gate passed (max 0.37 <= 0.40); rebuild byte-identical",
+   "credits": 0
+  },
+  {
+   "id": "exp-003",
+   "name": "Unit and leakage tests",
+   "kind": "test",
+   "status": "completed",
+   "date": "2026-12-15",
+   "commit": "613b641",
+   "command": "pytest",
+   "outcome": "33 passed",
+   "credits": 0
+  },
+  {
+   "id": "exp-004",
+   "name": "Prompt v2 (explicit JSON contract) for all arms",
+   "kind": "data",
+   "status": "completed",
+   "date": "2026-12-16",
+   "command": "pytest tests/test_prompt_versions.py",
+   "outcome": "Same prompt, schema and decoding for both arms; documented in docs/prompt_versions.md",
+   "credits": 0
+  },
+  {
+   "id": "exp-011",
+   "name": "Adaption Adaptive Data refinement (run 1)",
+   "kind": "refinement",
+   "status": "rejected",
+   "date": "2026-12-16",
+   "command": "python scripts/04_validate_refined.py",
+   "credits": 20,
+   "config": {
+    "input": "data/frozen/train.jsonl (2,000 rows, train only)",
+    "settings": "rephrase/dedup/reasoning off, Blueprint v1, concise",
+    "adaption_dataset": "4246475e"
+   },
+   "resources": {
+    "compute": "Adaption platform",
+    "adaption_credits": 20
+   },
+   "outcome": "Rejected: 1/2,000 rows passed validation (273 after a diagnostic 'L3'->3 fix, never applied); 38% of verdicts changed. Not used for training. See docs/adaptive_data_experiment.md."
+  },
+  {
+   "id": "exp-010",
+   "name": "Arm A: base Qwen3.5-2B evaluation",
+   "kind": "evaluation",
+   "status": "running",
+   "date": "2026-12-16",
+   "config": {
+    "model": "Qwen/Qwen3.5-2B",
+    "splits": [
+     "dev",
+     "test_id",
+     "test_ood"
+    ],
+    "decoding": "greedy",
+    "prompt": "v2"
+   },
+   "resources": {
+    "compute": "Kaggle 2 x T4 (private notebook sentinelai-arm-a-eval)",
+    "adaption_credits": 0
+   },
+   "outcome": null
+  },
+  {
+   "id": "exp-012",
+   "name": "Arm B: standard LoRA SFT + evaluation",
+   "kind": "training",
+   "status": "running",
+   "date": "2026-12-16",
+   "config": {
+    "base_model": "Qwen/Qwen3.5-2B",
+    "method": "LoRA r16 a32",
+    "epochs": 2,
+    "lr": 0.0002,
+    "train_rows": 2000,
+    "splits": [
+     "dev",
+     "test_id",
+     "test_ood"
+    ]
+   },
+   "resources": {
+    "compute": "Kaggle 2 x T4 (private notebook sentinelai-arm-b-train-eval)",
+    "adaption_credits": 0
+   },
+   "outcome": null
+  },
+  {
+   "id": "exp-014",
+   "name": "AutoScientist",
+   "kind": "training",
+   "status": "not_run",
+   "blocked_by": "No API price or estimate mode; needs the owner's explicit approval",
+   "resources": {
+    "compute": "Adaption platform",
+    "adaption_credits": "unknown"
+   },
+   "outcome": null
+  }
+ ]
 }

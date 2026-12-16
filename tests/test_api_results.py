@@ -129,3 +129,9 @@ def test_metrics_are_recomputed_from_raw_generations_not_notebook_summary(client
     assert a["coverage"] == {"predicted": 642, "split_size": 642, "unknown_ids": 0, "missing": 0, "complete": True}
     lo, hi = a["ci95"]["macro_f1"]
     assert lo <= a["metrics"]["macro_f1"] <= hi
+
+
+def test_models_marked_evaluated_only_from_recorded_predictions(client):
+    ms = {m["arm"]: m for m in client.get("/api/models").json()["models"]}
+    assert ms["B"]["status"] == "evaluated" and ms["B"]["results"]["test_id"]["macro_f1"] == 1.0
+    assert ms["A"]["results"]["test_id"]["invalid_outputs"] == 214

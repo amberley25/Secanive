@@ -399,7 +399,20 @@ def threats(split: str | None = None) -> dict:
 # ------------------------------------------------------------------ models / experiments / eval
 @app.get("/api/models")
 def models() -> dict:
-    return reg.models()
+    """Registry metadata plus measured scores, attached only from recorded predictions re-scored here."""
+    out = reg.models()
+    avail = preds.available()
+    for m in out.get("models", []):
+        res = {a["split"]: {k: (a["metrics"] or {}).get(k) for k in
+                            ("n", "macro_f1", "evidence_accuracy", "valid_json_rate", "invalid_outputs",
+                             "insufficient_recall", "confident_wrong_on_insufficient")}
+               | {"complete": a["coverage"]["complete"]}
+               for a in avail if a["arm"] == m["arm"]}
+        m["results"] = res
+        if any(sp in res and res[sp]["complete"] for sp in ("test_id", "test_ood")):
+            m["status"] = "evaluated"
+    out["live_model"] = live.info()
+    return out
 
 
 @app.get("/api/experiments")
