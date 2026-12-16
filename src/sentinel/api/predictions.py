@@ -12,7 +12,7 @@ import json
 from functools import lru_cache
 from pathlib import Path
 
-from sentinel.eval.metrics import Scored, paired_bootstrap
+from sentinel.eval.metrics import Scored, bootstrap_ci, paired_bootstrap, score_one, summary
 from sentinel.eval.parse import parse_output, quote_is_verbatim
 
 from .dataset import SPLITS, DatasetService
@@ -53,8 +53,10 @@ class Predictions:
                     continue
                 seen.add((arm, split))
                 m = self._file(arm, split, "metrics.json")
+                rec = self.recomputed(arm, split)
                 out.append({**arm_info(arm), "split": split, "path": str(p.relative_to(self.dir.parent)),
-                            "metrics": json.loads(m.read_text()) if m else None,
+                            "harness_metrics": json.loads(m.read_text()) if m else None,
+                            "metrics": rec["metrics"], "ci95": rec["ci95"], "coverage": rec["coverage"],
                             "derived": derived(self.rows(arm, split))})
         out.sort(key=lambda x: (ARM_ORDER.index(x["arm"]) if x["arm"] in ARM_ORDER else 9, SPLITS.index(x["split"])))
         return out
@@ -62,6 +64,15 @@ class Predictions:
     def rows(self, arm: str, split: str) -> dict[str, dict]:
         p = self._file(arm, split, "predictions.jsonl")
         return _load(str(p), p.stat().st_mtime_ns) if p else {}
+
+    def recomputed(self, arm: str, split: str) -> dict:
+        """Score every raw generation again against the frozen window (never trust a notebook's summary)."""
+        p = self._file(arm, split, "predictions.jsonl")
+        return _recompute(str(p), p.stat().st_mtime_ns, split, self.ds)
+
+    def scored(self, arm: str, split: str) -> list[Scored]:
+        p = self._file(arm, split, "predictions.jsonl")
+        return _rescore(str(p), p.stat().st_mtime_ns, split, self.ds)
 
     def arms_for(self, split: str) -> list[str]:
         return [a["arm"] for a in self.available() if a["split"] == split]
@@ -127,8 +138,13 @@ class Predictions:
         ra, rb = self.rows(a, split), self.rows(b, split)
         if not ra or not rb or set(ra) != set(rb):
             return None
+        if not (self.recomputed(a, split)["coverage"]["complete"] and self.recomputed(b, split)["coverage"]["complete"]):
+            return None
         fa, fb = self._file(a, split, "predictions.jsonl"), self._file(b, split, "predictions.jsonl")
-        return _compare(str(fa), str(fb), a, b, fa.stat().st_mtime_ns, fb.stat().st_mtime_ns)
+        key = (split, a, b, fa.stat().st_mtime_ns, fb.stat().st_mtime_ns)
+        if key not in _COMPARE_CACHE:
+            _COMPARE_CACHE[key] = _compare(self.scored(a, split), self.scored(b, split), a, b)
+        return _COMPARE_CACHE[key]
 
 
 def derived(rows: dict[str, dict]) -> dict:
@@ -143,11 +159,6 @@ def derived(rows: dict[str, dict]) -> dict:
             "confident_wrong_rate_on_insufficient": len(confident_wrong) / len(ins) if ins else None}
 
 
-def _scored(rows: dict[str, dict]) -> list[Scored]:
-    return [Scored(wid, r.get("gold"), r.get("pred"), bool(r.get("valid_json")), r.get("evidence_correct"),
-                   r.get("quotes_verbatim")) for wid, r in sorted(rows.items())]
-
-
 @lru_cache(maxsize=32)
 def _load(path: str, _mtime: int) -> dict[str, dict]:
     out = {}
@@ -160,12 +171,36 @@ def _load(path: str, _mtime: int) -> dict[str, dict]:
 
 
 @lru_cache(maxsize=16)
-def _compare(pa: str, pb: str, a: str, b: str, _ma: int = 0, _mb: int = 0) -> dict:
-    ra = _load(pa, Path(pa).stat().st_mtime_ns)
-    rb = _load(pb, Path(pb).stat().st_mtime_ns)
-    sa, sb = _scored(ra), _scored(rb)
+def _rescore(path: str, _mtime: int, split: str, ds: DatasetService) -> list[Scored]:
+    rows = _load(path, _mtime)
+    gold = {w["window_id"]: w for w in ds.windows(split)}
+    return [score_one(gold[wid], r.get("generation") or "") for wid, r in sorted(rows.items()) if wid in gold]
+
+
+CI_METRICS = ("macro_f1", "evidence_accuracy", "valid_json_rate", "insufficient_recall",
+              "confident_wrong_on_insufficient", "quote_verbatim_rate")
+
+
+@lru_cache(maxsize=16)
+def _recompute(path: str, _mtime: int, split: str, ds: DatasetService) -> dict:
+    rows = _load(path, _mtime)
+    gold_ids = {w["window_id"] for w in ds.windows(split)}
+    sc = _rescore(path, _mtime, split, ds)
+    cov = {"predicted": len(rows), "split_size": len(gold_ids), "unknown_ids": len(set(rows) - gold_ids),
+           "missing": len(gold_ids - set(rows))}
+    cov["complete"] = cov["missing"] == 0 and cov["unknown_ids"] == 0
+    if not sc:
+        return {"metrics": None, "ci95": {}, "coverage": cov}
+    ci = {m: list(bootstrap_ci(sc, m, n_boot=500, seed=0)) for m in CI_METRICS}
+    return {"metrics": summary(sc), "ci95": ci, "coverage": cov}
+
+
+_COMPARE_CACHE: dict[tuple, dict] = {}
+
+
+def _compare(sa: list[Scored], sb: list[Scored], a: str, b: str) -> dict:
     out = {"a": a, "b": b, "n": len(sa), "metrics": {}}
-    for m in ("macro_f1", "evidence_accuracy", "valid_json_rate", "insufficient_recall"):
+    for m in ("macro_f1", "evidence_accuracy", "valid_json_rate", "insufficient_recall", "confident_wrong_on_insufficient"):
         r = paired_bootstrap(sa, sb, m, n_boot=1000, seed=0)
         out["metrics"][m] = {"delta": r["delta"], "ci95": list(r["ci95"]), "p_le_0": r["p_le_0"]}
     return out

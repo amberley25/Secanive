@@ -34,7 +34,10 @@ def _write(results: Path, arm: str, split: str, gen):
             f.write(json.dumps({"window_id": r["window_id"], "generation": g, "gold": s.gold, "pred": s.pred,
                                 "valid_json": s.valid_json, "evidence_correct": s.evidence_correct,
                                 "quotes_verbatim": s.quotes_verbatim}) + "\n")
-    (d / f"{split}.metrics.json").write_text(json.dumps(summary(scored)))
+    m = summary(scored)
+    if arm == "A":
+        m["macro_f1"] = 0.99   # a notebook summary that disagrees with its own raw outputs
+    (d / f"{split}.metrics.json").write_text(json.dumps(m))
 
 
 @pytest.fixture(scope="module")
@@ -116,3 +119,13 @@ def test_model_window_result_never_invents_a_verdict():
                                                   "rationale": "temp service", "missing_evidence": None}), 1.0, m)
     assert good["output"]["verdict"] == "malicious" and good["evidence_check"][0]["verified"]
     assert good["is_model_prediction"] and good["lines"][1]["is_evidence"]
+
+
+def test_metrics_are_recomputed_from_raw_generations_not_notebook_summary(client):
+    a = client.get("/api/results").json()[0]
+    assert a["harness_metrics"]["macro_f1"] == 0.99
+    assert a["metrics"]["macro_f1"] < 0.9          # the app's own re-scoring wins
+    assert a["metrics"]["invalid_outputs"] == 214  # invalid answers stay in the denominator
+    assert a["coverage"] == {"predicted": 642, "split_size": 642, "unknown_ids": 0, "missing": 0, "complete": True}
+    lo, hi = a["ci95"]["macro_f1"]
+    assert lo <= a["metrics"]["macro_f1"] <= hi

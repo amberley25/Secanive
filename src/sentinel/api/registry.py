@@ -37,7 +37,8 @@ class Registry:
     def evaluation(self, available: list[dict]) -> dict:
         """Measured results only: (arm, split) pairs with a predictions file written by the harness."""
         results = [{"arm": a["arm"], "name": a["name"], "split": a["split"], "path": a["path"],
-                    "metrics": a["metrics"], "derived": a["derived"]} for a in available]
+                    "metrics": a["metrics"], "ci95": a["ci95"], "coverage": a["coverage"],
+                    "harness_metrics": a["harness_metrics"], "derived": a["derived"]} for a in available]
         tests = [r for r in results if r["split"] in ("test_id", "test_ood")]
         return {"metrics": METRICS, "results": results, "has_results": bool(tests), "has_dev_only": bool(results) and not tests,
                 "status": "measured" if tests else "pending",
