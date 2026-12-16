@@ -93,8 +93,15 @@ def main() -> None:
             scaler.unscale_(opt); torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
             scaler.step(opt); scaler.update(); opt.zero_grad(); sched.step()
             log.append({"epoch": ep, "step": len(log) + 1, "loss": float(loss.detach()) * math.ceil(len(group) / RECIPE["micro_batch"])})
-            if len(log) % 10 == 0:
+            if len(log) % 10 == 0 or len(log) <= 2:
                 print(log[-1], f"{time.time() - t0:.0f}s", flush=True)
+        # checkpoint after every epoch, so a run cut short still leaves a usable, documented adapter
+        ck = a.out / f"epoch{ep + 1}"
+        ck.mkdir(parents=True, exist_ok=True)
+        model.save_pretrained(ck)
+        (ck / "train_log.json").write_text(json.dumps({"recipe": RECIPE, "rows": len(data), "epochs_done": ep + 1,
+                                                       "seconds": round(time.time() - t0), "log": log}, indent=1))
+        print(f"saved checkpoint {ck} after {time.time() - t0:.0f}s", flush=True)
     a.out.mkdir(parents=True, exist_ok=True)
     model.save_pretrained(a.out)
     (a.out / "train_log.json").write_text(json.dumps({"recipe": RECIPE, "rows": len(data), "train_file": str(a.train),

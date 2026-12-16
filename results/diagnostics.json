@@ -1,0 +1,81 @@
+{
+ "A/dev": {
+  "n": 234,
+  "categories": {
+   "contract: benign must cite no evidence": 134,
+   "valid": 91,
+   "truncated / unclosed JSON": 6,
+   "contract: insufficient_evidence must cite evidence": 2,
+   "contract: missing_evidence only allowed for insufficient_evidence": 1
+  },
+  "stated_verdict_n": 234,
+  "stated_verdict_accuracy": 0.5341880341880342,
+  "evidence_errors_on_valid": {
+   "answered benign, so no line cited": 43,
+   "wrong line": 3
+  },
+  "stated_confusion": {
+   "benign->benign": 114,
+   "malicious->benign": 69,
+   "insufficient_evidence->benign": 36,
+   "benign->insufficient_evidence": 3,
+   "malicious->malicious": 10,
+   "insufficient_evidence->malicious": 1,
+   "insufficient_evidence->insufficient_evidence": 1
+  }
+ },
+ "A/test_id": {
+  "n": 642,
+  "categories": {
+   "valid": 214,
+   "contract: benign must cite no evidence": 356,
+   "truncated / unclosed JSON": 66,
+   "contract: insufficient_evidence must state missing_evidence": 4,
+   "contract: insufficient_evidence must cite evidence": 2
+  },
+  "stated_verdict_n": 642,
+  "stated_verdict_accuracy": 0.4517133956386293,
+  "evidence_errors_on_valid": {
+   "answered benign, so no line cited": 112,
+   "wrong line": 11
+  },
+  "stated_confusion": {
+   "insufficient_evidence->benign": 109,
+   "malicious->benign": 217,
+   "benign->benign": 268,
+   "malicious->insufficient_evidence": 6,
+   "malicious->malicious": 17,
+   "benign->malicious": 8,
+   "benign->insufficient_evidence": 4,
+   "insufficient_evidence->malicious": 8,
+   "insufficient_evidence->insufficient_evidence": 5
+  }
+ },
+ "A/test_ood": {
+  "n": 800,
+  "categories": {
+   "contract: benign must cite no evidence": 617,
+   "valid": 137,
+   "truncated / unclosed JSON": 43,
+   "contract: insufficient_evidence must state missing_evidence": 2,
+   "contract: insufficient_evidence must cite evidence": 1
+  },
+  "stated_verdict_n": 800,
+  "stated_verdict_accuracy": 0.415,
+  "evidence_errors_on_valid": {
+   "answered benign, so no line cited": 67,
+   "wrong line": 8
+  },
+  "stated_confusion": {
+   "malicious->benign": 308,
+   "benign->benign": 317,
+   "malicious->malicious": 10,
+   "insufficient_evidence->benign": 154,
+   "insufficient_evidence->insufficient_evidence": 5,
+   "malicious->insufficient_evidence": 2,
+   "benign->malicious": 1,
+   "benign->insufficient_evidence": 2,
+   "insufficient_evidence->malicious": 1
+  }
+ }
+}
