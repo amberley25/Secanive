@@ -1,0 +1,130 @@
+[{"stream_name":"stdout","time":1.8600740390000001,"data":"model path: /kaggle/input/qwen3-5-2b-hf-mirror\n"}
+,{"stream_name":"stdout","time":3.2350947469999998,"data":"['data/arms/arm_b_train.jsonl', 'data/arms/arm_b_train.meta.json', 'data/frozen/dev.jsonl', 'data/frozen/manifest.json', 'data/frozen/test_id.jsonl', 'data/frozen/test_ood.jsonl', 'data/frozen/train.jsonl', 'jobs_a.json', 'jobs_b.json', 'scripts/00_download.py', 'scripts/02_build_splits.py', 'scripts/03_build_arm_training.py', 'scripts/04_validate_refined.py', 'scripts/05_evaluate.py', 'scripts/06_train_lora.py', 'src/sentinel/__init__.py', 'src/sentinel/data/__init__.py', 'src/sentinel/data/canonicalize.py', 'src/sentinel/data/lines.py', 'src/sentinel/data/split.py', 'src/sentinel/data/targets.py', 'src/sentinel/data/twins.py', 'src/sentinel/data/windows.py', 'src/sentinel/eval/__init__.py', 'src/sentinel/eval/metrics.py', 'src/sentinel/eval/parse.py', 'src/sentinel/eval/rule_baselines.py', 'src/sentinel/refine/__init__.py', 'src/sentinel/refine/verify.py', 'src/sentinel/schema.py', 'src/sentinel/train/__init__.py']\n"}
+,{"stream_name":"stdout","time":1738.794042952,"data":"cuda: True 2\n"}
+,{"stream_name":"stdout","time":1738.800207382,"data":"$ /usr/bin/python3 scripts/05_evaluate.py --arm A --model /kaggle/input/qwen3-5-2b-hf-mirror --splits dev --data data/frozen --out /kaggle/working/results --dtype float16 --batch-size 16 --limit 32\n"}
+,{"stream_name":"stderr","time":2472.142178303,"data":"\rLoading weights:   0%|          | 0/320 [00:00\u003c?, ?it/s]\rLoading weights:   0%|          | 1/320 [11:35\u003c61:36:11, 695.21s/it]\rLoading weights: 100%|██████████| 320/320 [11:35\u003c00:00,  2.17s/it]  \n"}
+,{"stream_name":"stderr","time":2473.385380113,"data":"[transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.\n"}
+,{"stream_name":"stderr","time":2598.756477071,"data":"[transformers] `causal_conv1d_update` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.\n"}
+,{"stream_name":"stdout","time":2615.196287306,"data":"  16/32\n"}
+,{"stream_name":"stdout","time":2632.915925299,"data":"  32/32\n"}
+,{"stream_name":"stdout","time":2633.074078393,"data":"dev {\"n\": 32, \"macro_f1\": 0.1895424836601307, \"valid_json_rate\": 0.40625, \"evidence_accuracy\": 0.05555555555555555} 160s\n"}
+,{"stream_name":"stdout","time":2639.425094411,"data":"$ /usr/bin/python3 scripts/05_evaluate.py --arm A --model /kaggle/input/qwen3-5-2b-hf-mirror --splits dev test_id test_ood --data data/frozen --out /kaggle/working/results --dtype float16 --batch-size 16\n"}
+,{"stream_name":"stderr","time":2653.893296464,"data":"\rLoading weights:   0%|          | 0/320 [00:00\u003c?, ?it/s]\rLoading weights:   0%|          | 1/320 [00:01\u003c08:40,  1.63s/it]\rLoading weights:  79%|███████▉  | 254/320 [00:01\u003c00:00, 202.12it/s]\rLoading weights: 100%|██████████| 320/320 [00:01\u003c00:00, 162.21it/s]\n"}
+,{"stream_name":"stderr","time":2654.793662864,"data":"[transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.\n"}
+,{"stream_name":"stderr","time":2661.809472052,"data":"[transformers] `causal_conv1d_update` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.\n"}
+,{"stream_name":"stdout","time":2677.235469889,"data":"  16/234\n"}
+,{"stream_name":"stdout","time":2694.785162524,"data":"  32/234\n"}
+,{"stream_name":"stdout","time":2719.011683076,"data":"  48/234\n"}
+,{"stream_name":"stdout","time":2734.185430446,"data":"  64/234\n"}
+,{"stream_name":"stdout","time":2758.574241961,"data":"  80/234\n"}
+,{"stream_name":"stdout","time":2784.046056434,"data":"  96/234\n"}
+,{"stream_name":"stdout","time":2799.915060276,"data":"  112/234\n"}
+,{"stream_name":"stdout","time":2812.835858556,"data":"  128/234\n"}
+,{"stream_name":"stdout","time":2828.2533746,"data":"  144/234\n"}
+,{"stream_name":"stdout","time":2846.76218172,"data":"  160/234\n"}
+,{"stream_name":"stdout","time":2870.958034986,"data":"  176/234\n"}
+,{"stream_name":"stdout","time":2892.599476982,"data":"  192/234\n"}
+,{"stream_name":"stdout","time":2916.400987593,"data":"  208/234\n"}
+,{"stream_name":"stdout","time":2933.219448951,"data":"  224/234\n"}
+,{"stream_name":"stdout","time":2944.387311588,"data":"  234/234\n"}
+,{"stream_name":"stdout","time":2969.140028796,"data":"dev {\"n\": 234, \"macro_f1\": 0.19373219373219372, \"valid_json_rate\": 0.3888888888888889, \"evidence_accuracy\": 0.06837606837606838} 290s\n"}
+,{"stream_name":"stdout","time":2969.140092206,"data":"  16/642\n"}
+,{"stream_name":"stdout","time":2986.6018303,"data":"  32/642\n"}
+,{"stream_name":"stdout","time":3004.296685476,"data":"  48/642\n"}
+,{"stream_name":"stdout","time":3028.794320943,"data":"  64/642\n"}
+,{"stream_name":"stdout","time":3052.922855539,"data":"  80/642\n"}
+,{"stream_name":"stdout","time":3077.650662863,"data":"  96/642\n"}
+,{"stream_name":"stdout","time":3102.69184794,"data":"  112/642\n"}
+,{"stream_name":"stdout","time":3127.451220608,"data":"  128/642\n"}
+,{"stream_name":"stdout","time":3151.768552357,"data":"  144/642\n"}
+,{"stream_name":"stdout","time":3176.062492189,"data":"  160/642\n"}
+,{"stream_name":"stdout","time":3200.992187986,"data":"  176/642\n"}
+,{"stream_name":"stdout","time":3225.524552008,"data":"  192/642\n"}
+,{"stream_name":"stdout","time":3250.361546785,"data":"  208/642\n"}
+,{"stream_name":"stdout","time":3272.612524202,"data":"  224/642\n"}
+,{"stream_name":"stdout","time":3297.441386468,"data":"  240/642\n"}
+,{"stream_name":"stdout","time":3322.481992229,"data":"  256/642\n"}
+,{"stream_name":"stdout","time":3346.887533045,"data":"  272/642\n"}
+,{"stream_name":"stdout","time":3371.996008541,"data":"  288/642\n"}
+,{"stream_name":"stdout","time":3396.667358824,"data":"  304/642\n"}
+,{"stream_name":"stdout","time":3421.59556959,"data":"  320/642\n"}
+,{"stream_name":"stdout","time":3445.462276276,"data":"  336/642\n"}
+,{"stream_name":"stdout","time":3470.367799124,"data":"  352/642\n"}
+,{"stream_name":"stdout","time":3487.345251061,"data":"  368/642\n"}
+,{"stream_name":"stdout","time":3503.432648948,"data":"  384/642\n"}
+,{"stream_name":"stdout","time":3528.294929987,"data":"  400/642\n"}
+,{"stream_name":"stdout","time":3549.083380633,"data":"  416/642\n"}
+,{"stream_name":"stdout","time":3567.00775003,"data":"  432/642\n"}
+,{"stream_name":"stdout","time":3591.57931996,"data":"  448/642\n"}
+,{"stream_name":"stdout","time":3607.108681789,"data":"  464/642\n"}
+,{"stream_name":"stdout","time":3631.761680278,"data":"  480/642\n"}
+,{"stream_name":"stdout","time":3656.249942483,"data":"  496/642\n"}
+,{"stream_name":"stdout","time":3680.967099974,"data":"  512/642\n"}
+,{"stream_name":"stdout","time":3705.258936107,"data":"  528/642\n"}
+,{"stream_name":"stdout","time":3729.157128264,"data":"  544/642\n"}
+,{"stream_name":"stdout","time":3753.464522957,"data":"  560/642\n"}
+,{"stream_name":"stdout","time":3772.618436755,"data":"  576/642\n"}
+,{"stream_name":"stdout","time":3797.329697219,"data":"  592/642\n"}
+,{"stream_name":"stdout","time":3822.669491658,"data":"  608/642\n"}
+,{"stream_name":"stdout","time":3847.740949369,"data":"  624/642\n"}
+,{"stream_name":"stdout","time":3872.08080726,"data":"  640/642\n"}
+,{"stream_name":"stdout","time":3881.855395763,"data":"  642/642\n"}
+,{"stream_name":"stdout","time":3904.582126,"data":"test_id {\"n\": 642, \"macro_f1\": 0.14944673382173382, \"valid_json_rate\": 0.3333333333333333, \"evidence_accuracy\": 0.052486187845303865} 937s\n"}
+,{"stream_name":"stdout","time":3904.582190637,"data":"  16/800\n"}
+,{"stream_name":"stdout","time":3929.352310563,"data":"  32/800\n"}
+,{"stream_name":"stdout","time":3953.942843973,"data":"  48/800\n"}
+,{"stream_name":"stdout","time":3978.69255754,"data":"  64/800\n"}
+,{"stream_name":"stdout","time":3993.925889954,"data":"  80/800\n"}
+,{"stream_name":"stdout","time":4010.919689154,"data":"  96/800\n"}
+,{"stream_name":"stdout","time":4035.573863775,"data":"  112/800\n"}
+,{"stream_name":"stdout","time":4059.437885006,"data":"  128/800\n"}
+,{"stream_name":"stdout","time":4084.274824614,"data":"  144/800\n"}
+,{"stream_name":"stdout","time":4109.11691689,"data":"  160/800\n"}
+,{"stream_name":"stdout","time":4134.067900692,"data":"  176/800\n"}
+,{"stream_name":"stdout","time":4158.426773005,"data":"  192/800\n"}
+,{"stream_name":"stdout","time":4183.243481533,"data":"  208/800\n"}
+,{"stream_name":"stdout","time":4207.960657245,"data":"  224/800\n"}
+,{"stream_name":"stdout","time":4232.67675384,"data":"  240/800\n"}
+,{"stream_name":"stdout","time":4257.286722245,"data":"  256/800\n"}
+,{"stream_name":"stdout","time":4281.981682789,"data":"  272/800\n"}
+,{"stream_name":"stdout","time":4296.484763524,"data":"  288/800\n"}
+,{"stream_name":"stdout","time":4317.065883621,"data":"  304/800\n"}
+,{"stream_name":"stdout","time":4341.758302984,"data":"  320/800\n"}
+,{"stream_name":"stdout","time":4366.705549592,"data":"  336/800\n"}
+,{"stream_name":"stdout","time":4389.16151659,"data":"  352/800\n"}
+,{"stream_name":"stdout","time":4413.876048043,"data":"  368/800\n"}
+,{"stream_name":"stdout","time":4438.695831892,"data":"  384/800\n"}
+,{"stream_name":"stdout","time":4463.712279695,"data":"  400/800\n"}
+,{"stream_name":"stdout","time":4484.054909926,"data":"  416/800\n"}
+,{"stream_name":"stdout","time":4508.749316274,"data":"  432/800\n"}
+,{"stream_name":"stdout","time":4524.479958764,"data":"  448/800\n"}
+,{"stream_name":"stdout","time":4545.383026446,"data":"  464/800\n"}
+,{"stream_name":"stdout","time":4569.950679314,"data":"  480/800\n"}
+,{"stream_name":"stdout","time":4584.515693895,"data":"  496/800\n"}
+,{"stream_name":"stdout","time":4609.275432389,"data":"  512/800\n"}
+,{"stream_name":"stdout","time":4634.137552488,"data":"  528/800\n"}
+,{"stream_name":"stdout","time":4659.02975059,"data":"  544/800\n"}
+,{"stream_name":"stdout","time":4683.653352984,"data":"  560/800\n"}
+,{"stream_name":"stdout","time":4704.154533026,"data":"  576/800\n"}
+,{"stream_name":"stdout","time":4724.978064011,"data":"  592/800\n"}
+,{"stream_name":"stdout","time":4749.998306457,"data":"  608/800\n"}
+,{"stream_name":"stdout","time":4774.629333677,"data":"  624/800\n"}
+,{"stream_name":"stdout","time":4795.509916194,"data":"  640/800\n"}
+,{"stream_name":"stdout","time":4815.841808355,"data":"  656/800\n"}
+,{"stream_name":"stdout","time":4830.628629279,"data":"  672/800\n"}
+,{"stream_name":"stdout","time":4855.186403906,"data":"  688/800\n"}
+,{"stream_name":"stdout","time":4880.17112729,"data":"  704/800\n"}
+,{"stream_name":"stdout","time":4896.564505512,"data":"  720/800\n"}
+,{"stream_name":"stdout","time":4918.558626029,"data":"  736/800\n"}
+,{"stream_name":"stdout","time":4934.739838162,"data":"  752/800\n"}
+,{"stream_name":"stdout","time":4958.810075083,"data":"  768/800\n"}
+,{"stream_name":"stdout","time":4973.790543939,"data":"  784/800\n"}
+,{"stream_name":"stdout","time":4988.724091737,"data":"  800/800\n"}
+,{"stream_name":"stdout","time":4989.770329168,"data":"test_ood {\"n\": 800, \"macro_f1\": 0.11109586409418998, \"valid_json_rate\": 0.17125, \"evidence_accuracy\": 0.014583333333333334} 1106s\n"}
+,{"stream_name":"stderr","time":4994.571643522,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":4994.571675352,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":4994.846526992,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":4994.846555771,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":4995.741529693,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":4996.859848896,"data":"[NbConvertApp] Writing 285519 bytes to __results__.html\n"}
+]

@@ -1,6 +1,6 @@
 # Execution status
 
-Last updated: Wed 16 Dec 2026, 22:40 IST (17:10 UTC). Deadline: Thu 17 Dec 2026, 23:59 IST (about 25 h left).
+Last updated: Wed 16 Dec 2026, 23:50 IST (18:20 UTC). Deadline: Thu 17 Dec 2026, 23:59 IST (about 24 h left).
 Branch: `claude/project-thread-t0qjv9`. Website work: PR #1 (`claude/project-thread-osuclj`), separate thread.
 
 ## Model experiment (A base Qwen3.5-2B vs B LoRA fine-tune)
@@ -14,9 +14,9 @@ Branch: `claude/project-thread-t0qjv9`. Website work: PR #1 (`claude/project-thr
 | Kaggle bundle (private dataset `amberleya/sentinelai-eval-bundle`) | Uploaded |
 | Model mirror (private dataset `amberleya/qwen3-5-2b-hf-mirror`, HF rev 15852e8c) | Uploaded, mounts in notebooks |
 | GPU | 2 x T4 confirmed after phone verification (diagnostic notebook) |
-| Notebook A `amberleya/sentinelai-arm-a-eval` (private) | Running since 22:16 IST: dev check, then dev, test_id, test_ood |
-| Notebook B `amberleya/sentinelai-arm-b-train-eval` (private) | Running since 22:16 IST: LoRA training (2 epochs, r 16, lr 2e-4), then dev, test_id, test_ood |
-| Results | None yet |
+| Notebook A `amberleya/sentinelai-arm-a-eval` (private) | **Complete.** dev, test_id, test_ood predictions in `results/kaggle/A/` (pulled via a private dump notebook because kaggleusercontent.com is blocked from the container). test_id macro-F1 14.9 [12.0, 18.1], valid JSON 33.3% |
+| Notebook B `amberleya/sentinelai-arm-b-train-eval` (private) | Run 1 failed before training (Kaggle's torchao 0.10 breaks peft; 26-min lazy model load). Fixed, restarted 23:40 IST: LoRA training (2 epochs, r 16, lr 2e-4), then dev, test_id, test_ood |
+| Results | Arm A only: `results/RESULTS.md`, `results/summary.json` |
 
 ## Application
 
