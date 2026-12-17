@@ -27,6 +27,10 @@ export default function Overview() {
       <PageHeader eyebrow="Security operations" title="Overview"
         desc={<>SentinelAI classifies a window of security log lines as <b className="text-mal">malicious</b>, <b className="text-ben">benign</b> or <b className="text-ins">insufficient evidence</b>, cites the exact lines behind each decision, and says what is missing when the logs cannot decide. Research prototype on synthetic data; not a production security product.</>}
         actions={<Link to="/analyze" className="btn-primary"><Activity size={15} />Analyze events</Link>} />
+      {d?.evaluation.has_results && <div className="mb-6 rounded-md border border-line bg-surface-1 px-4 py-3 text-sm leading-relaxed text-ink-2">
+        <span className="label mr-2 !text-ins">Key research finding</span>
+        Fine-tuning substantially improved structured output and performance on familiar attack families without producing reliable generalisation to unfamiliar threats. A model that produces valid, evidence-formatted assessments is not necessarily one that can reliably identify malicious activity. This negative result is a central finding of the project. <Link to="/evaluation" className="text-violet">See the evidence</Link>
+      </div>}
       {s.error && <ErrorState error={s.error} onRetry={s.reload} />}
       {!d && !s.error && <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">{Array.from({ length: 4 }).map((_, i) => <div key={i} className="card p-4"><LoadingBlock rows={3} /></div>)}</div>}
       {d && <>
@@ -74,7 +78,7 @@ export default function Overview() {
                 </li>))}
             </ul>
             {(() => { const u = d.evaluation.by_family?.test_ood?.summary?.B; return u && u.unseen_malicious_n > 0 && u.unseen_malicious_detected / u.unseen_malicious_n < 0.5
-              ? <p className="mt-4 rounded-md border border-ins/35 bg-ins/[0.06] px-3 py-2 text-xs leading-relaxed text-ink-2"><b className="text-ink">Limitation:</b> the fine-tuned model detected {u.unseen_malicious_detected} of {u.unseen_malicious_n} attacks from families it never saw in training (unseen sources).</p> : null })()}
+              ? <p className="mt-4 rounded-md border border-ins/35 bg-ins/[0.06] px-3 py-2 text-xs leading-relaxed text-ink-2"><b className="text-ink">Key finding:</b> fine-tuning fixed the output format and familiar attack families, but the fine-tuned model detected only {u.unseen_malicious_detected} of {u.unseen_malicious_n} attacks from families it never saw in training (unseen sources).</p> : null })()}
             <p className="mt-3 text-xs leading-relaxed text-ink-3">{d.evaluation.has_results ? 'Measured on the frozen test sets and re-scored by this app.' : 'No scores are shown until an evaluation run writes results.'} <Link to="/evaluation" className="text-violet">Evaluation</Link></p>
           </Card>
         </div>

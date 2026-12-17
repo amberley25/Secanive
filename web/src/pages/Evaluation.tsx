@@ -172,9 +172,9 @@ function GeneralisationCaveat({ e }: { e: Ev }) {
         (v.seen_malicious_n ? `, vs ${frac(v.seen_malicious_detected, v.seen_malicious_n)} for families seen in training` : ''))
   })
   if (!lines.length) return null
-  return <div className="mt-3"><Notice kind="warn" title="Read this before the headline numbers: new attack families are missed.">
+  return <div className="mt-3"><Notice kind="warn" title="Key finding: valid, evidence-formatted output is not the same as detecting new attacks.">
     <ul className="mt-1 list-disc space-y-0.5 pl-5">{lines.map(l => <li key={l}>{l}.</li>)}</ul>
-    <p className="mt-1.5">Macro-F1 can rise while attack detection on new families does not: gains there come from valid output and benign answers. See the per-family table below and <span className="mono">docs/results.md</span>.</p>
+    <p className="mt-1.5">Fine-tuning improved output compliance and familiar attack families, but not generalisation to unfamiliar threats. On new families the macro-F1 gain comes from valid output and benign answers, not from detecting attacks. This negative result is a central finding, not a footnote: see the per-family table below and <span className="mono">docs/results.md</span>.</p>
   </Notice></div>
 }
 
