@@ -1,6 +1,6 @@
 # Final submission status
 
-Last updated: Thu 17 Dec 2026, 11:00 IST.
+Last updated: Thu 17 Dec 2026, 13:00 IST.
 Experiment branch: `claude/project-thread-t0qjv9`. App: [PR #1](https://github.com/amberley25/SentinelAI/pull/1) (`claude/project-thread-osuclj`, unmerged). The website section is maintained by the website thread.
 
 ## Completed and verified
@@ -62,7 +62,7 @@ See `/mnt/project-files/sentinelai/submission/actions_for_amber.md` (most urgent
 - [ ] Visualize screenshots captured (Amber)
 - [x] Hugging Face repository created and verified: https://huggingface.co/Amby123/sentinelai-qwen3.5-2b-lora (PRIVATE; commit 7b9d2e1; 7 files, all sha256 match after download; logged-out request returns 401)
 - [ ] Hugging Face link ready
-- [ ] Kaggle notebook link public and checked logged out
+- [ ] Kaggle links public and checked logged out (private Kaggle Model https://www.kaggle.com/models/amberleya/sentinelai-qwen3-5-2b-lora with the 7 HF files, and notebook sentinelai-arm-b-train-eval; both private, logged-out 404)
 - [x] Website functionality verified (website thread)
 - [x] UI refinement (website thread)
 - [x] Tests pass (this branch)
@@ -70,5 +70,5 @@ See `/mnt/project-files/sentinelai/submission/actions_for_amber.md` (most urgent
 - [x] README and technical documentation complete
 - [x] Demo script ready
 - [x] LinkedIn draft ready (awaiting approval)
-- [x] GitHub PR reviewed (website thread; merge awaits Amber)
+- [x] GitHub PR reviewed and merged: PR #1 into main (45093d4, approved by Amber); https://github.com/amberley25/SentinelAI public, README loads logged out, fresh clone passes frozen and baseline checksums
 - [ ] Final submission (Amber)
