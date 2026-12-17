@@ -40,7 +40,6 @@ Experiment branch: `claude/project-thread-t0qjv9`. App: [PR #1](https://github.c
 
 | Item | Why | Way round |
 | --- | --- | --- |
-| Hugging Face upload by Claude | HF network secret returns 401; a fixed secret only reaches new threads | Amber uploads through the HF website (steps in the action guide) |
 | Official submission form text | hackculture API not reachable from the container | Amber confirms the form fields |
 
 ## Requires Amber's approval
@@ -61,7 +60,7 @@ See `/mnt/project-files/sentinelai/submission/actions_for_amber.md` (most urgent
 - [x] Adaptive Data failure documented
 - [x] AutoScientist status verified honestly
 - [ ] Visualize screenshots captured (Amber)
-- [ ] Hugging Face repository created and verified (bundle ready; Amber creates the repo)
+- [x] Hugging Face repository created and verified: https://huggingface.co/Amby123/sentinelai-qwen3.5-2b-lora (PRIVATE; commit 7b9d2e1; 7 files, all sha256 match after download; logged-out request returns 401)
 - [ ] Hugging Face link ready
 - [ ] Kaggle notebook link public and checked logged out
 - [x] Website functionality verified (website thread)
