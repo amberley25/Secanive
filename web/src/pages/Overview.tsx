@@ -26,7 +26,7 @@ const ARMS = [{ key: 'A', name: 'A · Base model', color: ARM_COLOR.A }, { key: 
 
 function ResultsCharts({ e }: { e: Evaluation }) {
   const m = (arm: string, split: string) => e.results.find(r => r.arm === arm && r.split === split)?.metrics
-  const metrics = ([['macro_f1', 'Macro-F1'], ['evidence_accuracy', 'Evidence'], ['valid_json_rate', 'Valid JSON'], ['insufficient_recall', 'Gaps flagged']] as const)
+  const metrics = ([['macro_f1', 'Macro F1'], ['evidence_accuracy', 'Evidence'], ['valid_json_rate', 'Valid JSON'], ['insufficient_recall', 'Gaps flagged']] as const)
     .map(([k, label]) => ({ metric: label, A: pc(m('A', 'test_id')?.[k]), B: pc(m('B', 'test_id')?.[k]) }))
   const sources = (['test_id', 'test_ood'] as const).map(sp => ({ split: sp === 'test_id' ? 'Known log sources' : 'Unseen log sources', A: pc(m('A', sp)?.macro_f1), B: pc(m('B', sp)?.macro_f1) }))
   const fam = (sp: 'test_id' | 'test_ood', arm: string, seen: boolean) => {
