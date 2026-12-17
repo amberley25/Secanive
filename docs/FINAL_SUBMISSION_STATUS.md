@@ -18,13 +18,16 @@ Experiment branch: `claude/project-thread-t0qjv9`. App: [PR #1](https://github.c
 | Adaptive Data record | Adaption API: run output `4246475e…`, 20 credits; our gate accepted 1/2,000; Adaption's own grade C → A (documented) |
 | AutoScientist not used | Adaption API `autoscientist.list()` = 0 runs (`docs/autoscientist_status.md`) |
 | Tests and secrets | 42 Python tests pass on this branch; git history secret scan clean; no credentials in Kaggle code or logs |
+| App end to end (website thread, 17 Dec 11:20 IST, commit `099c3f1`) | App re-scores both arms from the raw generations: all metrics, CIs and paired A vs B equal `results/summary.json` (0 differences). 80 Python + 8 web tests pass; Playwright smoke of 11 routes, desktop and mobile, no console errors. Invalid outputs counted; demo analyzer labelled; 503/504 and malformed answers return no verdict. Demo windows test_id-00006, -00002, -00000, -00032 open in the Evidence Explorer with both arms' answers |
+| Website UI refinement | Restrained SOC styling (graphite palette, one accent, no gradients/glow, distinct demo colour); Overview states the core contribution and the unseen-family limitation. Previous look recoverable at commit `50c6b6b` |
+| PR #1 review | Frozen data unchanged vs base and matches manifest; no secrets in tree or history; no weights, databases or private files; largest files are the rejected Adaption output (5.6 MB) and arm B training file (4.2 MB), kept as evidence. Review in the PR description. PR base is the data-audit branch, not `main` |
+| Local preview | Amber's laptop runs commit `ef97866` at http://localhost:8000; scores ready about 6 s after start. Restart with `.\scripts\serve.ps1` after shutdown or sign-out. Sign-in and log analysis not yet tried on the laptop |
 | Docs | README, methodology, data audit, architecture, limitations, reproducibility, results, AD failure report, AutoScientist status, Visualize guide, demo script, model card |
 
 ## Completed but not independently verified
 
 | Item | Note |
 | --- | --- |
-| App end to end | website thread reports 0 differences from `results/summary.json`, 78 Python + 8 web tests; not re-run by this thread |
 | Kaggle notebook reproducibility for third parties | runs from private datasets; needs them public (or the HF download path) to be rerun by judges |
 
 ## In progress
@@ -32,7 +35,6 @@ Experiment branch: `claude/project-thread-t0qjv9`. App: [PR #1](https://github.c
 | Item | Status |
 | --- | --- |
 | Hugging Face bundle | `/mnt/project-files/sentinelai/hf_model/`: model card, adapter config, training config, eval results, prompt ready; adapter weights being copied out of Kaggle (log export in 9 parts, sha256 checked at the end) |
-| Website visual refinement | website thread |
 
 ## Blocked
 
@@ -63,11 +65,11 @@ See `/mnt/project-files/sentinelai/submission/actions_for_amber.md` (most urgent
 - [ ] Hugging Face link ready
 - [ ] Kaggle notebook link public and checked logged out
 - [x] Website functionality verified (website thread)
-- [ ] UI refinement (website thread)
+- [x] UI refinement (website thread)
 - [x] Tests pass (this branch)
 - [x] Security scan clean (this branch)
 - [x] README and technical documentation complete
 - [x] Demo script ready
 - [x] LinkedIn draft ready (awaiting approval)
-- [ ] GitHub PR reviewed (website thread)
+- [x] GitHub PR reviewed (website thread; merge awaits Amber)
 - [ ] Final submission (Amber)

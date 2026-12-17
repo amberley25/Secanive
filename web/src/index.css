@@ -1,0 +1,57 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/jetbrains-mono";
+
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Graphite neutrals, one accent. "violet" is kept as the accent token name so existing classes keep working. */
+  --color-bg: #0c0e12;
+  --color-surface-1: #12151b;
+  --color-surface-2: #171b22;
+  --color-surface-3: #1e232c;
+  --color-line: #242a34;
+  --color-line-strong: #323a47;
+  --color-ink: #e6e9ef;
+  --color-ink-2: #a7afbd;
+  --color-ink-3: #717b8c;
+
+  --color-violet: #6d9eeb;
+  --color-blue: #6d9eeb;
+  --color-cyan: #5fb3c4;
+  --color-demo: #b48ee0;  /* reserved for the rule-based demo label, never used for model output */
+
+  --color-mal: #e5534b;
+  --color-ins: #d4a72c;
+  --color-ben: #46b98a;
+  --color-pending: #7d8796;
+}
+
+:root { color-scheme: dark; }
+html, body, #root { height: 100%; }
+body {
+  @apply bg-bg text-ink font-sans antialiased;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11", "ss01";
+}
+
+::selection { background: rgb(109 158 235 / 0.35); }
+* { scrollbar-width: thin; scrollbar-color: #323a47 transparent; }
+
+@utility card {
+  @apply rounded-md border border-line bg-surface-1;
+}
+@utility label { @apply text-[11px] font-medium uppercase tracking-[0.08em] text-ink-3; }
+@utility mono { @apply font-mono text-[12.5px]; }
+@utility focus-ring { @apply outline-none focus-visible:ring-2 focus-visible:ring-violet/60 focus-visible:ring-offset-2 focus-visible:ring-offset-bg; }
+@utility input {
+  @apply w-full rounded-md border border-line bg-surface-2 px-3 py-2 text-sm text-ink placeholder:text-ink-3
+         focus:border-violet/60 focus:outline-none focus:ring-2 focus:ring-violet/20 transition;
+}
+@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-md px-3.5 py-2 text-sm font-medium transition focus-ring disabled:opacity-50 disabled:cursor-not-allowed; }
+@utility btn-primary { @apply btn text-[#0c0e12] bg-violet hover:brightness-110; }
+@utility btn-ghost { @apply btn text-ink-2 border border-line bg-surface-2 hover:bg-surface-3 hover:text-ink; }
+@utility skeleton { @apply animate-pulse rounded-md bg-surface-3/70; }
+.fade-in { animation: fade .25s ease-out both; }
+@keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .fade-in { animation: none; } .animate-pulse { animation: none; } }

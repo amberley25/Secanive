@@ -62,6 +62,12 @@ PYTHONPATH=src python scripts/07_report.py --pred results/kaggle --data data/fro
 
 Synthetic, template-built data; narrow OOD split; one training seed. See `docs/limitations.md`.
 
+## Website
+
+A full web app (dataset management, evidence explorer, demo analyzer, model lab, experiments,
+evaluation) lives in `web/` (React) and `src/sentinel/api/` (FastAPI). Run `scripts/dev.sh` and open
+http://localhost:5173. See `docs/website.md`.
+
 ## Secrets
 
 Credentials come from environment variables only (`.env.example`). Never commit `.env`.
