@@ -133,7 +133,7 @@ export default function Analyze() {
         </div>
       </div>
 
-      <Card className="mt-6" title="Analysis history" subtitle={auth.session ? `Your Supabase account (${auth.session.user.email}) · only you can see these` : auth.enabled ? 'Local database on this machine · sign in to save to your account' : 'Local SQLite database (var/sentinel.db)'} pad={false}>
+      <Card className="mt-6" title="Analysis history" subtitle={auth.session ? `Your Supabase account (${auth.session.user.email}) · only you can see these` : auth.publicDemo ? 'Public demo: analyses are not saved' + (auth.enabled ? ' · sign in to keep a private history' : '') : auth.enabled ? 'Local database on this machine · sign in to save to your account' : 'Local SQLite database (var/sentinel.db)'} pad={false}>
         {history.error ? <div className="p-5"><ErrorState error={history.error} onRetry={history.reload} /></div>
           : !history.data?.length ? <div className="p-5"><EmptyState title="No history yet" /></div>
           : <Table head={['When', 'Input', 'Lines', 'Windows', 'Verdict', 'Mode', '']}>

@@ -1,0 +1,28 @@
+# Render Blueprint for the public SentinelAI website (free web service).
+# Serves the FastAPI API and the prebuilt React app (web/dist) from one process.
+# No secrets are needed. Accounts (Supabase) are optional: add SUPABASE_URL and
+# SUPABASE_PUBLISHABLE_KEY (client-safe publishable key only) in the Render dashboard.
+services:
+  - type: web
+    name: sentinelai
+    runtime: python
+    plan: free
+    region: singapore
+    branch: main
+    buildCommand: pip install -r requirements-web.txt
+    startCommand: PYTHONPATH=src uvicorn sentinel.api.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/status
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.11"
+      # Visitors who are not signed in get answers, but nothing is stored or shown to others.
+      - key: SENTINEL_PUBLIC_DEMO
+        value: "1"
+      # Never read a .env file on the server.
+      - key: SENTINEL_NO_DOTENV
+        value: "1"
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false

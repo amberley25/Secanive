@@ -60,13 +60,25 @@ local_store = AnalysisStore(settings.db_path)
 local_store.kind = "sqlite"  # type: ignore[attr-defined]
 
 
+class NoHistoryStore:
+    """Public demo, visitor not signed in: nothing is stored and no shared history is shown."""
+    kind = "none"
+    def counts(self) -> dict: return {}
+    def list(self, limit: int = 50, verdict=None) -> list: return []
+    def get(self, aid: str): return None
+    def delete(self, aid: str) -> bool: return False
+
+
+no_history = NoHistoryStore()
+
+
 def get_store(authorization: str | None = Header(None)):
     """Signed-in Supabase user -> their Supabase history (RLS). Otherwise the local SQLite store."""
     if authorization and authorization.lower().startswith("bearer "):
         if not (settings.supabase_url and settings.supabase_publishable_key):
             raise HTTPException(400, "Supabase is not configured on this server")
         return SupabaseStore(settings.supabase_url, settings.supabase_publishable_key, authorization[7:].strip())
-    return local_store
+    return no_history if settings.public_demo else local_store
 
 
 def _sb(fn):
@@ -124,7 +136,7 @@ def config() -> dict:
     sb = None
     if settings.supabase_url and settings.supabase_publishable_key:
         sb = {"url": settings.supabase_url, "publishable_key": settings.supabase_publishable_key}
-    return {"supabase": sb}
+    return {"supabase": sb, "public_demo": settings.public_demo}
 
 
 # ------------------------------------------------------------------ overview
@@ -305,6 +317,8 @@ def _run(lines: list[str], kind: str, filename: str | None, store, use_model: bo
             "n_windows": len(wins), "analyzer": aid, "mode": mode}
     if verdict is None:  # no valid answer at all: return it, but store no verdict we do not have
         return {**meta, "id": None, "verdict": None, "windows": wins, "store": None, "saved": False}
+    if store.kind == "none":  # public demo, not signed in: answer, but keep nothing
+        return {**meta, "id": None, "verdict": verdict, "windows": wins, "store": None, "saved": False}
     row = _sb(lambda: store.add(input_kind=kind, filename=filename, n_lines=len(lines), windows=wins,
                                 verdict=verdict, analyzer=aid, mode=mode))
     return {**row, "windows": wins, "store": store.kind, "saved": True}

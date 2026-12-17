@@ -123,3 +123,20 @@ are byte-identical before and after the whole suite.
   (`curl … | bash` in kubectl exec; an authorised red-team Mimikatz run). Data unchanged; worth a decision.
 - Recharts makes the main bundle ~800 kB (234 kB gzipped); acceptable for a demo.
 - Model inference endpoint is a placeholder until an evaluated model exists.
+
+## Deploy a public copy on Render (free)
+
+`render.yaml` in the repo root is a Render Blueprint. It runs the same single process as `scripts/serve.ps1`: FastAPI on `$PORT`, serving the committed `web/dist`, recorded results and `data/frozen`. No model, no GPU, no secrets.
+
+1. Sign in at render.com with GitHub and allow access to `amberley25/SentinelAI`.
+2. **New → Blueprint**, pick the repository, branch `main`. Render reads `render.yaml`.
+3. It asks for `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`. Leave both empty to run without accounts, or paste the project URL and the *publishable* key (never a secret/service-role key).
+4. **Apply**. The first build takes a few minutes; the site is then at `https://sentinelai-XXXX.onrender.com` (shown on the service page).
+
+Behaviour on the hosted copy:
+- `SENTINEL_PUBLIC_DEMO=1`: visitors who are not signed in get answers from the labelled demo analyzer, but **nothing is stored** and no one sees anyone else's logs.
+- Free instances sleep after a period without traffic; the first visit after that takes about a minute to wake.
+- If accounts are enabled, add the Render URL in Supabase → Authentication → URL Configuration (Site URL and Redirect URLs) so confirmation emails link back to the site.
+- `autoDeploy: true`: every push to `main` redeploys.
+
+Tested locally with the same Python (3.12) and `requirements-web.txt`: starts in ~4 s, ~150 MB memory, all pages and `/api/*` return 200.

@@ -16,9 +16,11 @@ interface AuthState {
   signUp: (email: string, password: string) => Promise<string | null>
   signOut: () => Promise<void>
   version: number
+  /** Public deployment: analyses by signed-out visitors are not stored. */
+  publicDemo: boolean
 }
 
-const Ctx = createContext<AuthState>({ enabled: false, ready: true, session: null, signIn: async () => 'disabled', signUp: async () => 'disabled', signOut: async () => {}, version: 0 })
+const Ctx = createContext<AuthState>({ enabled: false, ready: true, session: null, signIn: async () => 'disabled', signUp: async () => 'disabled', signOut: async () => {}, version: 0, publicDemo: false })
 export const useAuth = () => useContext(Ctx)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -26,11 +28,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false)
   const [session, setSession] = useState<Session | null>(null)
   const [version, setVersion] = useState(0)
+  const [publicDemo, setPublicDemo] = useState(false)
 
   useEffect(() => {
     let unsub: (() => void) | undefined
-    api.get<{ supabase: { url: string; publishable_key: string } | null }>('/config')
+    api.get<{ supabase: { url: string; publishable_key: string } | null; public_demo?: boolean }>('/config')
       .then(async cfg => {
+        setPublicDemo(!!cfg.public_demo)
         if (!cfg.supabase) return
         const c = createClient(cfg.supabase.url, cfg.supabase.publishable_key, { auth: { persistSession: true, storageKey: 'sentinelai-auth' } })
         setClient(c)
@@ -57,5 +61,5 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [client])
   const signOut = useCallback(async () => { await client?.auth.signOut() }, [client])
 
-  return <Ctx.Provider value={{ enabled: !!client, ready, session, signIn, signUp, signOut, version }}>{children}</Ctx.Provider>
+  return <Ctx.Provider value={{ enabled: !!client, ready, session, signIn, signUp, signOut, version, publicDemo }}>{children}</Ctx.Provider>
 }
