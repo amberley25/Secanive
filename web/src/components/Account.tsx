@@ -12,7 +12,7 @@ export function AccountButton() {
   if (!enabled) return local
   if (session) return (
     <div className="flex items-center gap-2">
-      <span title="Signed in: your analyses are saved to your SentinelAI account (Supabase), visible only to you" className="hidden items-center gap-1.5 whitespace-nowrap rounded-full border border-cyan/30 bg-cyan/10 px-2.5 py-1 text-[11px] text-cyan sm:inline-flex"><Cloud size={12} />Synced · {session.user.email}</span>
+      <span title="Signed in: your analyses are saved to your SECANIVE account (Supabase), visible only to you" className="hidden items-center gap-1.5 whitespace-nowrap rounded-full border border-cyan/30 bg-cyan/10 px-2.5 py-1 text-[11px] text-cyan sm:inline-flex"><Cloud size={12} />Synced · {session.user.email}</span>
       <button aria-label="Sign out" title="Sign out" onClick={signOut} className="rounded-lg p-1.5 text-ink-3 hover:bg-surface-2 hover:text-ink"><LogOut size={16} /></button>
     </div>
   )
@@ -44,7 +44,7 @@ function SignInDialog({ onClose }: { onClose: () => void }) {
       <form onSubmit={submit} className="card relative w-full max-w-sm !bg-surface-1 p-6">
         <button type="button" aria-label="Close" onClick={onClose} className="absolute right-3 top-3 rounded p-1 text-ink-3 hover:text-ink"><X size={16} /></button>
         <h2 className="text-lg font-semibold">{mode === 'in' ? 'Sign in' : 'Create account'}</h2>
-        <p className="mt-1 text-xs leading-relaxed text-ink-3">Signed in, your analyses are saved to the SentinelAI Supabase database, visible only to you. Signed out, they stay in the local database on this machine.</p>
+        <p className="mt-1 text-xs leading-relaxed text-ink-3">Signed in, your analyses are saved to the SECANIVE Supabase database, visible only to you. Signed out, they stay in the local database on this machine.</p>
         <div className="mt-5 space-y-3">
           <label className="block"><span className="label">Email</span><input className="input mt-1" type="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} /></label>
           <label className="block"><span className="label">Password</span><input className="input mt-1" type="password" autoComplete={mode === 'in' ? 'current-password' : 'new-password'} minLength={6} required value={pw} onChange={e => setPw(e.target.value)} /></label>

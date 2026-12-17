@@ -35,7 +35,7 @@ export default function Datasets() {
   return (
     <>
       <PageHeader eyebrow="Data & Models" title="Dataset Management"
-        desc="Where the SentinelAI dataset comes from, where every file lives, how it was split and audited, and how to rebuild it byte-for-byte." />
+        desc="Where the SECANIVE dataset comes from, where every file lives, how it was split and audited, and how to rebuild it byte-for-byte." />
       <Async state={summary} rows={6}>{s => <>
         <div className="card fade-in relative overflow-hidden p-6">
                     <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
@@ -81,7 +81,7 @@ export default function Datasets() {
                   </tr>)
               })}
             </Table>
-            <div className="border-t border-line/70 p-4"><Notice kind="info" title="Raw vs frozen.">{st.policy} Raw parquet is never uploaded anywhere by SentinelAI; it is re-downloaded from the pinned upstream revision when needed.</Notice></div>
+            <div className="border-t border-line/70 p-4"><Notice kind="info" title="Raw vs frozen.">{st.policy} Raw parquet is never uploaded anywhere by SECANIVE; it is re-downloaded from the pinned upstream revision when needed.</Notice></div>
           </>}</Async>
         </Card>
         <div className="grid gap-6 lg:grid-cols-2">

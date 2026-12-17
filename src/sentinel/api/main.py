@@ -28,7 +28,7 @@ ALLOWED_EXT = {".log", ".txt", ".jsonl", ".json", ".csv"}
 VerdictT = Literal["benign", "malicious", "insufficient_evidence"]
 
 settings = load_settings()
-app = FastAPI(title="SentinelAI API", version="0.1.0",
+app = FastAPI(title="SECANIVE API", version="0.1.0",
               description="Evidence-aware security log triage: labelled demo analyzer, recorded model answers, optional live model.")
 app.add_middleware(CORSMiddleware, allow_origins=list(settings.cors_origins), allow_methods=["GET", "POST", "DELETE"],
                    allow_headers=["*"])
@@ -422,7 +422,7 @@ def threats(split: str | None = None) -> dict:
     return {"split": split or "all", "categories": _category_counts(dist), "families": summaries,
             "timeline": dist["timeline"], "sources": dist["sources_evidence_lines"],
             "note": "Derived from synthetic, re-dated dataset windows. Timelines reflect dataset construction, not real incidents.",
-            "mapping_note": "ATT&CK technique mapping is SentinelAI's own reading of each template.",
+            "mapping_note": "ATT&CK technique mapping is SECANIVE's own reading of each template.",
             "families_known": len(FAMILIES)}
 
 

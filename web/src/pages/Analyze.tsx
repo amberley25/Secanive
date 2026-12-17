@@ -71,7 +71,7 @@ export default function Analyze() {
   return (
     <>
       <PageHeader eyebrow="Operate" title="Security Event Analysis"
-        desc="Paste log lines or upload a log file. SentinelAI classifies each window of up to 8 lines as malicious, benign or insufficient evidence, and cites the lines that support the decision." />
+        desc="Paste log lines or upload a log file. SECANIVE classifies each window of up to 8 lines as malicious, benign or insufficient evidence, and cites the lines that support the decision." />
       {mode === 'demo' ? <Notice kind="demo" title="Demo analyzer.">
         Results come from transparent rules (<span className="mono">demo-rules-v1</span>): the 17 attack templates from the data audit plus a few generic heuristics.
         They are <b className="text-ink">not model predictions</b>. Confidence is not shown because rules have no calibrated probability. Real model answers on the test sets are in the <Link to="/evidence" className="text-violet">Evidence Explorer</Link> and <Link to="/evaluation" className="text-violet">Evaluation</Link>.
@@ -216,7 +216,7 @@ function WindowBody({ w }: { w: WindowAnalysis }) {
                 <code className="mono mt-1 block whitespace-pre-wrap break-all text-ink-2">{e.quote}</code></li>)}</ul></div>}
             {out.verdict === 'insufficient_evidence' && (
               <div className="rounded-lg border border-ins/30 bg-ins/5 p-3"><div className="label mb-1 !text-ins">Missing evidence</div><p className="text-ink-2">{out.missing_evidence}</p>
-                <p className="mt-1 text-xs text-ink-3">SentinelAI declines to call this malicious without the decisive fields. Collect them and re-run.</p></div>)}
+                <p className="mt-1 text-xs text-ink-3">SECANIVE declines to call this malicious without the decisive fields. Collect them and re-run.</p></div>)}
             {w.rules_fired.length > 0 && <div><div className="label mb-1.5">Rules fired</div>
               <ul className="space-y-1.5">{w.rules_fired.map((f, k) => (
                 <li key={k} className="rounded-md border border-line bg-surface-2/60 px-2.5 py-1.5 text-xs">

@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🛡️ SentinelAI
+# 🛡️ SECANIVE
 
 **Evidence-aware security log triage with a compact language model**
 
@@ -16,13 +16,13 @@
 ![Qwen3.5-2B + LoRA](https://img.shields.io/badge/Qwen3.5--2B-LoRA-7a4cc2)
 ![License: MIT](https://img.shields.io/badge/License-MIT-green)
 
-Entry for the **Adaption Adaptive Intelligence Challenge 2026**. Research prototype on synthetic data, not a production security product.
+Entry for the **Adaption Adaptive Intelligence Challenge 2026**. Formerly named SentinelAI, so the repository and model links keep that name. Research prototype on synthetic data, not a production security product.
 
 </div>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/overview_dark.png">
-  <img alt="SentinelAI overview: base vs fine-tuned results, known vs unseen log sources, attacks detected by family" src="docs/images/overview.png">
+  <img alt="SECANIVE overview: base vs fine-tuned results, known vs unseen log sources, attacks detected by family" src="docs/images/overview.png">
 </picture>
 
 ---

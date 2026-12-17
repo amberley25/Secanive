@@ -98,7 +98,7 @@ export default function UserManual() {
                 <li><b>Light or dark</b>: use the switch in the top bar; your choice is remembered in this browser.</li>
               </ul>
             </Section>
-            <p className="py-4 text-xs leading-relaxed text-ink-3">SentinelAI is a research prototype trained and tested on synthetic logs. It is not a production security product and should not be used to make real security decisions.</p>
+            <p className="py-4 text-xs leading-relaxed text-ink-3">SECANIVE is a research prototype trained and tested on synthetic logs. It is not a production security product and should not be used to make real security decisions.</p>
           </div>
         </aside>
       </div>

@@ -33,7 +33,7 @@ function Brand() {
         <ShieldHalf size={17} strokeWidth={2.2} />
       </div>
       <div className="leading-tight">
-        <div className="text-[15px] font-semibold tracking-tight">Sentinel<span className="text-violet">AI</span></div>
+        <div className="text-[15px] font-semibold tracking-[0.08em]">SECA<span className="text-violet">NIVE</span></div>
         <div className="text-[10.5px] text-ink-3">Evidence-aware triage</div>
       </div>
     </div>
