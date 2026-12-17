@@ -1,0 +1,227 @@
+{
+  "config": {
+    "seed": 20261214,
+    "dataset": {
+      "hf_id": "auren-research/astraea-unified-threat",
+      "revision": "763ec1eb28c2df7b99e796244f1a57fc295be3dc",
+      "files": [
+        "data/raw/train.parquet",
+        "data/raw/val.parquet"
+      ],
+      "columns": {
+        "text": "text",
+        "label": "is_malicious",
+        "task": "label_type",
+        "log_type": "log_type"
+      }
+    },
+    "lines": {
+      "max_chars": 300
+    },
+    "window": {
+      "min_lines": 4,
+      "max_lines": 8,
+      "class_mix": {
+        "benign": 0.4,
+        "malicious": 0.4,
+        "insufficient_evidence": 0.2
+      },
+      "decoy_redaction_rate": 0.8
+    },
+    "redate": {
+      "start": "2023-01-01",
+      "end": "2025-06-30"
+    },
+    "split": {
+      "ood_families": [
+        "edr_defender_tamper",
+        "edr_lsass_dump",
+        "edr_recon_cmd",
+        "k8s_list_secrets"
+      ],
+      "ood_log_types": [
+        "edr",
+        "kubernetes"
+      ],
+      "dev_frac": 0.1,
+      "test_frac": 0.2
+    },
+    "sizes": {
+      "train": 2000,
+      "dev": 300,
+      "test_id": 700,
+      "test_ood": 800
+    },
+    "gate": {
+      "max_rule_macro_f1": 0.4
+    }
+  },
+  "config_sha256": "0f5bcf2a79ae79453c66dc71807187c516f78e9d1977887f46357ef1b193230f",
+  "source": {
+    "repo": "auren-research/astraea-unified-threat",
+    "revision": "763ec1eb28c2df7b99e796244f1a57fc295be3dc"
+  },
+  "stats": {
+    "rows_in": 151210,
+    "mal_multiline_rows_dropped": 287,
+    "truncated_tail_lines_dropped": 831,
+    "placeholder_or_empty_dropped": 1307,
+    "conflicting_texts_dropped": 0,
+    "exact_duplicates_dropped": 1884,
+    "lines_out": 679626,
+    "over_max_chars_dropped": 7465,
+    "malicious_lines": 8526,
+    "malicious_not_evident_dropped": 5364,
+    "specials_per_split": {
+      "train": 1776,
+      "dev": 117,
+      "test_id": 362,
+      "test_ood": 907
+    },
+    "specials_family_per_split": {
+      "train": {
+        "win_temp_service": 156,
+        "linux_reverse_shell": 137,
+        "win_wmi_consumer": 192,
+        "iam_graph_rw_grant": 371,
+        "win_lsass_access": 95,
+        "win_run_key": 141,
+        "linux_b64_pipe_bash": 102,
+        "linux_ssh_password_odd_port": 55,
+        "azure_admin_secret_read": 96,
+        "win_public_svchost": 178,
+        "linux_unsigned_kmod": 136,
+        "linux_cron_curl_bash": 117
+      },
+      "dev": {
+        "linux_ssh_password_odd_port": 18,
+        "linux_b64_pipe_bash": 17,
+        "win_temp_service": 19,
+        "linux_unsigned_kmod": 17,
+        "linux_cron_curl_bash": 46
+      },
+      "test_id": {
+        "win_run_key": 51,
+        "azure_contributor_grant": 115,
+        "linux_ssh_password_odd_port": 34,
+        "win_temp_service": 14,
+        "win_lsass_access": 89,
+        "linux_unsigned_kmod": 13,
+        "linux_b64_pipe_bash": 23,
+        "linux_reverse_shell": 23
+      },
+      "test_ood": {
+        "k8s_list_secrets": 592,
+        "edr_recon_cmd": 97,
+        "edr_defender_tamper": 104,
+        "edr_lsass_dump": 114
+      }
+    },
+    "benign_pool_per_split": {
+      "train": 386465,
+      "dev": 104983,
+      "test_id": 120625,
+      "test_ood": 172187
+    },
+    "windows_per_split": {
+      "train": {
+        "benign": 800,
+        "insufficient_evidence": 400,
+        "malicious": 800,
+        "total": 2000
+      },
+      "dev": {
+        "benign": 117,
+        "malicious": 79,
+        "insufficient_evidence": 38,
+        "total": 234
+      },
+      "test_id": {
+        "insufficient_evidence": 122,
+        "malicious": 240,
+        "benign": 280,
+        "total": 642
+      },
+      "test_ood": {
+        "malicious": 320,
+        "benign": 320,
+        "insufficient_evidence": 160,
+        "total": 800
+      }
+    },
+    "line_overlap_with_train": {
+      "dev": 0,
+      "test_id": 0,
+      "test_ood": 0
+    }
+  },
+  "gate": {
+    "train": {
+      "single_line": 0.19047619047619047,
+      "year_2026": 0.19047619047619047,
+      "mitre_string": 0.19047619047619047,
+      "narrative_words": 0.19047619047619047,
+      "year_or_mitre": 0.19047619047619047,
+      "redaction_token": 0.2294748252629026,
+      "two_plus_redactions": 0.32092586734405115,
+      "longest_line": 0.19047619047619047,
+      "format_header": 0.3957967660992641,
+      "format_keyset": 0.45620894299586223
+    },
+    "dev": {
+      "single_line": 0.2222222222222222,
+      "year_2026": 0.2222222222222222,
+      "mitre_string": 0.2488802472136384,
+      "narrative_words": 0.2222222222222222,
+      "year_or_mitre": 0.2488802472136384,
+      "redaction_token": 0.24585064106022192,
+      "two_plus_redactions": 0.36640726329442286,
+      "longest_line": 0.2311904761904762,
+      "format_header": 0.32232130155646055,
+      "format_keyset": 0.32730727554985983
+    },
+    "test_id": {
+      "single_line": 0.2024584237165582,
+      "year_2026": 0.2024584237165582,
+      "mitre_string": 0.2024584237165582,
+      "narrative_words": 0.2024584237165582,
+      "year_or_mitre": 0.2024584237165582,
+      "redaction_token": 0.2185982539857526,
+      "two_plus_redactions": 0.298763787104893,
+      "longest_line": 0.2024584237165582,
+      "format_header": 0.27924355871286527,
+      "format_keyset": 0.3148896756428137
+    },
+    "test_ood": {
+      "single_line": 0.19047619047619047,
+      "year_2026": 0.19047619047619047,
+      "mitre_string": 0.19047619047619047,
+      "narrative_words": 0.19047619047619047,
+      "year_or_mitre": 0.19047619047619047,
+      "redaction_token": 0.22892662892662893,
+      "two_plus_redactions": 0.30152112322493646,
+      "longest_line": 0.19047619047619047,
+      "format_header": 0.2964244612520695,
+      "format_keyset": 0.3044450800724782
+    }
+  },
+  "gate_failed": {},
+  "files": {
+    "train.jsonl": {
+      "sha256": "cd4e8fc233a6d4d5f05cb345609d7cc18086a34aa130c17654ca1b56444df419",
+      "rows": 2000
+    },
+    "dev.jsonl": {
+      "sha256": "d4a1cc3a17bde54632f41e564b28d35a25ca68b87410168f69111c85087a98c6",
+      "rows": 234
+    },
+    "test_id.jsonl": {
+      "sha256": "88e2660999992b64457d903782373a61fd93daf200e99135f8ab7d30a695b6c9",
+      "rows": 642
+    },
+    "test_ood.jsonl": {
+      "sha256": "e548859e1433b245d9a3a23d321fd8d5a3fabe066c460a3be19fde3ca1023a2b",
+      "rows": 800
+    }
+  }
+}

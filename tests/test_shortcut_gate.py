@@ -37,7 +37,7 @@ def test_pipeline_windows_pass_gate():
     assert max(scores.values()) <= MAX_F1, scores
 
 
-FROZEN = sorted((ROOT / "data/processed").glob("test_*.jsonl")) if (ROOT / "data/processed").exists() else []
+FROZEN = sorted((ROOT / "data/frozen").glob("test_*.jsonl")) if (ROOT / "data/frozen").exists() else []
 
 
 @pytest.mark.skipif(not FROZEN, reason="no frozen test sets built yet")

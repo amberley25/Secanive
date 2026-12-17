@@ -1,0 +1,7 @@
+{
+ "rows": 2000,
+ "prompt_version": "v2",
+ "prompt_template_sha256": "793f8e1dfc8a71c12cfe12be28d478ba91e1cb8b2b20682b42e710d0d845c06a",
+ "frozen_sha256": "cd4e8fc233a6d4d5f05cb345609d7cc18086a34aa130c17654ca1b56444df419",
+ "output_sha256": "46d42aeb5557821a24503098946dd2bd59e6bed3bbee3e1ceec044eed1a46539"
+}

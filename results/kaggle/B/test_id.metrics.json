@@ -1,0 +1,68 @@
+{
+ "n": 642,
+ "macro_f1": 0.8906788536333377,
+ "per_class": {
+  "malicious": {
+   "precision": 0.9939393939393939,
+   "recall": 0.6833333333333333,
+   "f1": 0.8098765432098766,
+   "support": 240
+  },
+  "benign": {
+   "precision": 0.7793296089385475,
+   "recall": 0.9964285714285714,
+   "f1": 0.8746081504702194,
+   "support": 280
+  },
+  "insufficient_evidence": {
+   "precision": 1.0,
+   "recall": 0.9754098360655737,
+   "f1": 0.9875518672199171,
+   "support": 122
+  }
+ },
+ "insufficient_precision": 1.0,
+ "insufficient_recall": 0.9754098360655737,
+ "evidence_accuracy": 0.7817679558011049,
+ "quote_verbatim_rate": 1.0,
+ "valid_json_rate": 1.0,
+ "confusion": {
+  "malicious": {
+   "malicious": 164,
+   "benign": 76,
+   "insufficient_evidence": 0,
+   "invalid": 0
+  },
+  "benign": {
+   "malicious": 1,
+   "benign": 279,
+   "insufficient_evidence": 0,
+   "invalid": 0
+  },
+  "insufficient_evidence": {
+   "malicious": 0,
+   "benign": 3,
+   "insufficient_evidence": 119,
+   "invalid": 0
+  }
+ },
+ "macro_f1_ci95": [
+  0.8667867154287411,
+  0.911203314375744
+ ],
+ "run": {
+  "arm": "B",
+  "model": "/kaggle/working/qwen3.5-2b",
+  "adapter": "/kaggle/working/adapters/B",
+  "split": "test_id",
+  "limit": null,
+  "data_sha256": "88e2660999992b64457d903782373a61fd93daf200e99135f8ab7d30a695b6c9",
+  "dtype": "float16",
+  "decoding": "greedy",
+  "max_new_tokens": 384,
+  "seconds": 628.6,
+  "device": "Tesla T4",
+  "transformers": "5.20.2",
+  "torch": "2.11.0+cu130"
+ }
+}

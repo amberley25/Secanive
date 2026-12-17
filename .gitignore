@@ -6,6 +6,7 @@ kaggle.json
 data/raw/
 data/interim/
 data/processed/
+!data/frozen/
 *.parquet
 # training artefacts
 checkpoints/
@@ -16,3 +17,8 @@ __pycache__/
 *.egg-info/
 .pytest_cache/
 .venv/
+# app runtime
+var/
+web/node_modules/
+# web/dist is committed: a prebuilt site the API can serve where Node tooling is blocked
+*.tsbuildinfo

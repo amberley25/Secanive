@@ -1,0 +1,68 @@
+{
+ "n": 234,
+ "macro_f1": 0.19373219373219372,
+ "per_class": {
+  "malicious": {
+   "precision": 0.9090909090909091,
+   "recall": 0.12658227848101267,
+   "f1": 0.2222222222222222,
+   "support": 79
+  },
+  "benign": {
+   "precision": 0.44871794871794873,
+   "recall": 0.29914529914529914,
+   "f1": 0.358974358974359,
+   "support": 117
+  },
+  "insufficient_evidence": {
+   "precision": 0.0,
+   "recall": 0.0,
+   "f1": 0.0,
+   "support": 38
+  }
+ },
+ "insufficient_precision": 0.0,
+ "insufficient_recall": 0.0,
+ "evidence_accuracy": 0.06837606837606838,
+ "quote_verbatim_rate": 0.9795918367346939,
+ "valid_json_rate": 0.3888888888888889,
+ "confusion": {
+  "malicious": {
+   "malicious": 10,
+   "benign": 23,
+   "insufficient_evidence": 0,
+   "invalid": 46
+  },
+  "benign": {
+   "malicious": 0,
+   "benign": 35,
+   "insufficient_evidence": 2,
+   "invalid": 80
+  },
+  "insufficient_evidence": {
+   "malicious": 1,
+   "benign": 20,
+   "insufficient_evidence": 0,
+   "invalid": 17
+  }
+ },
+ "macro_f1_ci95": [
+  0.14523809523809525,
+  0.2402310924369748
+ ],
+ "run": {
+  "arm": "A",
+  "model": "/kaggle/input/qwen3-5-2b-hf-mirror",
+  "adapter": null,
+  "split": "dev",
+  "limit": null,
+  "data_sha256": "d4a1cc3a17bde54632f41e564b28d35a25ca68b87410168f69111c85087a98c6",
+  "dtype": "float16",
+  "decoding": "greedy",
+  "max_new_tokens": 384,
+  "seconds": 290.2,
+  "device": "Tesla T4",
+  "transformers": "5.20.2",
+  "torch": "2.11.0+cu130"
+ }
+}

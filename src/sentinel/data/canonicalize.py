@@ -32,14 +32,52 @@ def has_placeholder(s: str) -> bool:
     return bool(PLACEHOLDER.search(s))
 
 
-def strip_narrative_suffix(s: str) -> str:
-    """Drop trailing ' | ' segments that carry label narrative (MITRE ids, prose verdicts).
+# A trailing segment that is pure analyst prose: words only, no key=value, no
+# shell/path characters. Verified on real Astraea lines (audit 2026-12-15):
+# benign "Successful interactive logon", "NORMAL corporate egress";
+# malicious "C2 beacon pattern", "possible exfil". Command fragments such as
+# "bash &>/dev/null)" are NOT prose and are kept.
+PROSE = re.compile(r"^[A-Za-z][A-Za-z0-9 ,.:;'()%-]*$")
+SHELLISH = re.compile(r"[=/\\&<>$|`\"]|\.(?:exe|sh|py|ps1|dll)\b", re.IGNORECASE)
 
-    Only trailing segments are dropped, and only if they match a narrative pattern,
-    so genuine pipe-delimited log fields survive.
+
+def _is_narrative(seg: str) -> bool:
+    seg = seg.strip()
+    if not seg:
+        return True
+    if seg.startswith("MITRE ") or " \u2014 " in seg or "\u2014" in seg:
+        return True
+    if NARRATIVE.search(seg) and not SHELLISH.search(seg):
+        return True
+    # multi-word prose with no log syntax
+    return len(seg.split()) >= 2 and bool(PROSE.match(seg)) and not SHELLISH.search(seg)
+
+
+SENTENCE = re.compile(r"^[A-Za-z][a-z]*[A-Za-z]*(?:\s+[A-Za-z][A-Za-z-]*){2,}\b")
+
+
+def _is_sentence_start(seg: str) -> bool:
+    """A segment that opens with three or more plain words reads as analyst prose."""
+    return bool(SENTENCE.match(seg.strip()))
+
+
+def strip_narrative_suffix(s: str) -> str:
+    """Drop label narrative carried after ' | ' separators.
+
+    Two passes, both applied to every class:
+    1. From the first segment that opens like a sentence ("Container image
+       pulled from ...", "Successful interactive logon") drop it and everything
+       after it: in Astraea that is always commentary, not a log field.
+    2. Then drop remaining trailing segments that are narrative (MITRE lists,
+       em-dash commentary, verdict words, plain prose).
+    Genuine pipe-delimited fields and shell pipelines survive.
     """
     parts = s.split(" | ")
-    while len(parts) > 1 and (MITRE.search(parts[-1]) or NARRATIVE.search(parts[-1])):
+    for i in range(1, len(parts)):
+        if _is_sentence_start(parts[i]):
+            parts = parts[:i]
+            break
+    while len(parts) > 1 and _is_narrative(parts[-1]):
         parts.pop()
     return " | ".join(parts)
 

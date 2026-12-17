@@ -1,0 +1,2 @@
+[{"kind": "train", "arm": "B", "train": "data/arms/arm_b_train.jsonl"},
+ {"kind": "eval", "arm": "B", "adapter": "/kaggle/working/adapters/B", "splits": ["dev", "test_id", "test_ood"], "batch_size": 16}]
