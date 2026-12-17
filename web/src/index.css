@@ -20,7 +20,8 @@
   --color-violet: #6d9eeb;
   --color-blue: #6d9eeb;
   --color-cyan: #5fb3c4;
-  --color-demo: #b48ee0;  /* reserved for the rule-based demo label, never used for model output */
+  --color-demo: #b48ee0;
+  --color-code: #0a0c0f;  /* reserved for the rule-based demo label, never used for model output */
 
   --color-mal: #e5534b;
   --color-ins: #d4a72c;
@@ -29,6 +30,28 @@
 }
 
 :root { color-scheme: dark; }
+/* Light theme: same tokens, light values (toggle in the top bar; choice kept in localStorage). */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --color-bg: #f5f6f8;
+  --color-surface-1: #ffffff;
+  --color-surface-2: #f0f2f5;
+  --color-surface-3: #e5e8ed;
+  --color-line: #dde1e7;
+  --color-line-strong: #c6ccd5;
+  --color-ink: #14171c;
+  --color-ink-2: #444d5a;
+  --color-ink-3: #67707e;
+  --color-violet: #2f6fd6;
+  --color-blue: #2f6fd6;
+  --color-cyan: #0b7285;
+  --color-demo: #7a4cc2;
+  --color-code: #f6f7f9;
+  --color-mal: #c93c37;
+  --color-ins: #9a6700;
+  --color-ben: #1a7f55;
+  --color-pending: #67707e;
+}
 html, body, #root { height: 100%; }
 body {
   @apply bg-bg text-ink font-sans antialiased;
@@ -49,7 +72,7 @@ body {
          focus:border-violet/60 focus:outline-none focus:ring-2 focus:ring-violet/20 transition;
 }
 @utility btn { @apply inline-flex items-center justify-center gap-2 rounded-md px-3.5 py-2 text-sm font-medium transition focus-ring disabled:opacity-50 disabled:cursor-not-allowed; }
-@utility btn-primary { @apply btn text-[#0c0e12] bg-violet hover:brightness-110; }
+@utility btn-primary { @apply btn text-bg bg-violet hover:brightness-110; }
 @utility btn-ghost { @apply btn text-ink-2 border border-line bg-surface-2 hover:bg-surface-3 hover:text-ink; }
 @utility skeleton { @apply animate-pulse rounded-md bg-surface-3/70; }
 .fade-in { animation: fade .25s ease-out both; }

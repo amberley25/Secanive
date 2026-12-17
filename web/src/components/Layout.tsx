@@ -1,11 +1,12 @@
 import clsx from 'clsx'
-import { Activity, BarChart3, BookOpen, Boxes, Database, FlaskConical, Gauge, LayoutDashboard, Menu, Microscope, Radar, Search, ShieldHalf, X } from 'lucide-react'
+import { Activity, BarChart3, BookOpen, Boxes, Database, FlaskConical, Gauge, LayoutDashboard, Menu, Microscope, Moon, Radar, Search, ShieldHalf, Sun, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useApi } from '../lib/api'
 import type { Experiment, Family, Model, Page, WindowBrief } from '../lib/types'
 import { VerdictBadge } from './ui'
 import { AccountButton } from './Account'
+import { useTheme } from '../lib/theme'
 
 export const NAV = [
   { group: 'Operate', items: [
@@ -145,12 +146,27 @@ export default function Layout() {
             <span className="inline-flex items-center gap-1.5 rounded border border-demo/35 bg-demo/10 px-2.5 py-1 text-[11px] font-medium text-demo"><FlaskConical size={12} />Pasted logs: demo rules unless a model is loaded</span>
             <span className="rounded-full border border-line bg-surface-2 px-2.5 py-1 text-[11px] text-ink-3">dataset v1-frozen</span>
           </div>
-          <div className="ml-auto md:ml-0"><AccountButton /></div>
+          <div className="ml-auto flex items-center gap-2 md:ml-0"><ThemeToggle /><AccountButton /></div>
         </header>
         <main id="main" className="flex-1 px-4 py-6 md:px-8 md:py-8">
           <div className="mx-auto max-w-[1400px]"><Outlet /></div>
         </main>
       </div>
     </div>
+  )
+}
+
+function ThemeToggle() {
+  const { theme, toggle } = useTheme()
+  const light = theme === 'light'
+  return (
+    <button type="button" role="switch" aria-checked={light} aria-label={light ? 'Switch to dark theme' : 'Switch to light theme'}
+      title={light ? 'Light theme (click for dark)' : 'Dark theme (click for light)'} onClick={toggle}
+      className="focus-ring relative inline-flex h-7 w-[52px] shrink-0 items-center rounded-full border border-line-strong bg-surface-2 transition">
+      {light ? <Moon size={12} className="absolute left-[8px] text-ink-3" /> : <Sun size={12} className="absolute right-[8px] text-ink-3" />}
+      <span className={clsx('absolute top-[3px] grid h-5 w-5 place-items-center rounded-full border border-line-strong bg-surface-1 text-violet shadow-sm transition-transform', light ? 'translate-x-[27px]' : 'translate-x-[3px]')}>
+        {light ? <Sun size={12} /> : <Moon size={12} />}
+      </span>
+    </button>
   )
 }

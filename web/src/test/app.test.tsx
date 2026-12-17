@@ -83,3 +83,17 @@ describe('pages', () => {
     expect(screen.queryByText('Sample data')).not.toBeInTheDocument()
   })
 })
+
+describe('theme', () => {
+  it('toggles between dark and light and remembers the choice', async () => {
+    const { ThemeProvider, useTheme } = await import('../lib/theme')
+    const { fireEvent } = await import('@testing-library/react')
+    function Probe() { const { theme, toggle } = useTheme(); return <button onClick={toggle}>{theme}</button> }
+    localStorage.removeItem('sentinel-theme')
+    render(<ThemeProvider><Probe /></ThemeProvider>)
+    expect(screen.getByRole('button').textContent).toBe('dark')
+    fireEvent.click(screen.getByRole('button'))
+    await waitFor(() => expect(document.documentElement.dataset.theme).toBe('light'))
+    expect(localStorage.getItem('sentinel-theme')).toBe('light')
+  })
+})
