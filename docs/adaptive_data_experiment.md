@@ -41,6 +41,10 @@ As a control, the same script accepts 2,000 of 2,000 of the original template an
 
 Answers grew from 270 to 1,112 characters on average; rationales from 50 to about 390. Full per-row reasons: `data/refined/rejections.json`; summary: `data/refined/validation_summary.json`; narrative: `data/refined/VALIDATION_REPORT.md`.
 
+## Adaption's own quality score vs our task validation
+
+Adaption's dataset record (`GET datasets/4246475e…`, checked 2026-12-17) reports an evaluation summary for this run of **grade C → A, score 7.0 → 9.1 (+30%)**. That score rates general answer quality (fuller rationales, more detail). Our gate checks task correctness against the construction labels. The two disagree: the output reads better to a general grader but changes 38% of the verdicts and breaks the evidence contract. For a labelled classification task, a generic quality score is not a substitute for label-aware validation. (The platform has since named the dataset `log_window_classification`.)
+
 ## Why it failed
 
 1. **Adaptive Data regenerates the whole completion.** The original answer and the Blueprint are guidance to Adaption's generator, not constraints, so it re-judged each window.
