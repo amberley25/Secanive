@@ -7,6 +7,7 @@ import type { Experiment, Family, Model, Page, WindowBrief } from '../lib/types'
 import { VerdictBadge } from './ui'
 import { AccountButton } from './Account'
 import { useTheme } from '../lib/theme'
+import UserManual from './UserManual'
 
 export const NAV = [
   { group: 'Operate', items: [
@@ -143,14 +144,15 @@ export default function Layout() {
           <button className="rounded-lg p-1.5 text-ink-2 hover:bg-surface-2 lg:hidden" aria-label="Open menu" onClick={() => setMobile(true)}><Menu size={19} /></button>
           <GlobalSearch />
           <div className="ml-auto hidden items-center gap-2 md:flex">
-            <span className="inline-flex items-center gap-1.5 rounded border border-demo/35 bg-demo/10 px-2.5 py-1 text-[11px] font-medium text-demo"><FlaskConical size={12} />Pasted logs: demo rules unless a model is loaded</span>
-            <span className="rounded-full border border-line bg-surface-2 px-2.5 py-1 text-[11px] text-ink-3">dataset v1-frozen</span>
+            <span title="Pasted logs are analysed by demo rules unless a model is loaded" className="hidden items-center gap-1.5 whitespace-nowrap rounded border border-demo/35 bg-demo/10 px-2.5 py-1 text-[11px] font-medium text-demo xl:inline-flex"><FlaskConical size={12} />Pasted logs: demo rules</span>
+            <span className="whitespace-nowrap rounded-full border border-line bg-surface-2 px-2.5 py-1 text-[11px] text-ink-3">dataset v1-frozen</span>
           </div>
           <div className="ml-auto flex items-center gap-2 md:ml-0"><ThemeToggle /><AccountButton /></div>
         </header>
         <main id="main" className="flex-1 px-4 py-6 md:px-8 md:py-8">
-          <div className="mx-auto max-w-[1400px]"><Outlet /></div>
+          <div className="mx-auto max-w-[1400px] pb-12"><Outlet /></div>
         </main>
+        <UserManual />
       </div>
     </div>
   )

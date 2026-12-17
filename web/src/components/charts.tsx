@@ -63,14 +63,20 @@ export function StackedBar({ data, x, series, height = 280, horizontal }: { data
   )
 }
 
-export function GroupedBar({ data, x, series, height = 280, domain, unit }: { data: object[]; x: string; series: { key: string; name: string; color: string }[]; height?: number; domain?: [number, number]; unit?: string }) {
+function WrapTick({ x, y, payload, fill }: { x?: number; y?: number; payload?: { value: string }; fill: string }) {
+  const words = String(payload?.value ?? '').split(' ')
+  const lines = words.length > 1 ? [words.slice(0, Math.ceil(words.length / 2)).join(' '), words.slice(Math.ceil(words.length / 2)).join(' ')] : words
+  return <text x={x} y={y} textAnchor="middle" fill={fill} fontSize={11}>{lines.map((l, i) => <tspan key={i} x={x} dy={i === 0 ? 12 : 13}>{l}</tspan>)}</text>
+}
+
+export function GroupedBar({ data, x, series, height = 280, domain, unit, wrap }: { data: object[]; x: string; series: { key: string; name: string; color: string }[]; height?: number; domain?: [number, number]; unit?: string; wrap?: boolean }) {
   const c = useChart(), AXIS = axis(c), GRID = grid(c), legend = legendEl(c)
   void AXIS; void GRID; void legend
   return (
     <ResponsiveContainer width="100%" height={height}>
       <BarChart data={data} margin={{ left: 0, right: 12, top: 8, bottom: 4 }} barGap={3} barCategoryGap="24%">
         {GRID}
-        <XAxis dataKey={x} {...AXIS} />
+        <XAxis dataKey={x} {...AXIS} interval={0} height={wrap ? 34 : 30} tick={wrap ? <WrapTick fill={c.tick} /> : AXIS.tick} />
         <YAxis {...AXIS} domain={domain} />
         <Tooltip cursor={{ fill: 'rgb(255 255 255 / 0.03)' }} content={<ChartTooltip unit={unit} />} />
         {legend}

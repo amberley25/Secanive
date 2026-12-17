@@ -15,7 +15,7 @@ export function AccountButton() {
     </div>
   )
   return (<>
-    <button onClick={() => setOpen(true)} className="btn-ghost !px-2.5 !py-1 text-xs"><UserRound size={13} />Sign in</button>
+    <button onClick={() => setOpen(true)} className="btn-ghost whitespace-nowrap !px-2.5 !py-1 text-xs"><UserRound size={13} />Sign in</button>
     {open && <SignInDialog onClose={() => setOpen(false)} />}
   </>)
 }

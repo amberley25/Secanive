@@ -97,3 +97,17 @@ describe('theme', () => {
     expect(localStorage.getItem('sentinel-theme')).toBe('light')
   })
 })
+
+describe('user manual', () => {
+  it('opens on the current page section and closes with Escape', async () => {
+    const { default: UserManual } = await import('../components/UserManual')
+    const { MemoryRouter } = await import('react-router-dom')
+    const { fireEvent } = await import('@testing-library/react')
+    render(<MemoryRouter initialEntries={['/evaluation']}><UserManual /></MemoryRouter>)
+    fireEvent.click(screen.getByRole('button', { name: 'Open user manual' }))
+    expect(screen.getByRole('dialog', { name: 'User manual' })).toBeTruthy()
+    expect(screen.getByText('This page: Evaluation')).toBeTruthy()
+    fireEvent.keyDown(window, { key: 'Escape' })
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+  })
+})
