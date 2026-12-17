@@ -20,6 +20,7 @@ class Settings:
     max_upload_bytes: int
     max_upload_lines: int
     cors_origins: tuple[str, ...]
+    public_demo: bool = False
     supabase_url: str | None = None
     supabase_publishable_key: str | None = None
 
@@ -55,6 +56,9 @@ def load_settings() -> Settings:
                 "SENTINEL_CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(",") if o.strip()
         ),
         # Publishable (client-safe) key only. Never put a service-role/secret key here.
+        # Public deployment (e.g. Render): analyses by visitors who are not signed in are NOT stored,
+        # so strangers never see each other's logs in a shared server database.
+        public_demo=os.environ.get("SENTINEL_PUBLIC_DEMO", "").lower() in ("1", "true", "yes"),
         supabase_url=os.environ.get("SUPABASE_URL") or None,
         supabase_publishable_key=os.environ.get("SUPABASE_PUBLISHABLE_KEY") or None,
     )

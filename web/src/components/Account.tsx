@@ -5,9 +5,9 @@ import { createPortal } from 'react-dom'
 import { useAuth } from '../lib/auth'
 
 export function AccountButton() {
-  const { enabled, ready, session, signOut } = useAuth()
+  const { enabled, ready, session, signOut, publicDemo } = useAuth()
   const [open, setOpen] = useState(false)
-  const local = <span title="Signed out: your analyses are saved only in the local database on this machine" className="hidden items-center gap-1.5 whitespace-nowrap rounded-full border border-line bg-surface-2 px-2.5 py-1 text-[11px] text-ink-3 lg:inline-flex"><HardDrive size={12} />Saving on this device</span>
+  const local = <span title={publicDemo ? 'Public demo: analyses are not saved unless you sign in' : 'Signed out: your analyses are saved only in the local database on this machine'} className="hidden items-center gap-1.5 whitespace-nowrap rounded-full border border-line bg-surface-2 px-2.5 py-1 text-[11px] text-ink-3 lg:inline-flex"><HardDrive size={12} />{publicDemo ? 'Not saved (public demo)' : 'Saving on this device'}</span>
   if (!ready) return null
   if (!enabled) return local
   if (session) return (
