@@ -19,6 +19,14 @@ Each answer is one JSON object: `verdict` (malicious, benign, insufficient_evide
 
 Metrics: macro-F1, per-class precision/recall/F1, confusion matrix, insufficient-evidence precision/recall, confident-wrong-call rate on insufficient windows, evidence accuracy, verbatim quote rate, valid JSON rate, 95% bootstrap CIs and a paired bootstrap for B minus A. Invalid outputs count as wrong, never dropped. Details: `docs/methodology.md`.
 
+## Key research finding
+
+SentinelAI demonstrates that fine-tuning can substantially improve structured output compliance and performance on familiar attack families without producing reliable generalisation to unfamiliar threats.
+
+The experiment highlights an important distinction: **a model that produces valid, evidence-formatted security assessments is not necessarily a model that can reliably identify malicious activity.** The fine-tuned model answers in perfect JSON with verbatim evidence, yet flagged 0 of 76 and 1 of 320 malicious windows from attack families it had not seen, calling them benign.
+
+This negative result is a central finding of the project, not a limitation hidden behind aggregate metrics.
+
 ## Results (details: `docs/results.md`)
 
 | Test set | Macro-F1 A -> B | Valid JSON A -> B | Evidence accuracy A -> B |
