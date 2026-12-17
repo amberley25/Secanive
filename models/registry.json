@@ -1,6 +1,6 @@
 {
  "_comment": "Metadata only. Weights are never committed. The API marks an arm 'evaluated' only when its recorded test-set predictions exist under results/ and are re-scored by the app.",
- "updated": "2026-12-16",
+ "updated": "2026-12-17",
  "models": [
   {
    "id": "arm-a-base",
@@ -32,8 +32,12 @@
    "version": "run 5 (250 steps, 2 epochs)",
    "training": "LoRA SFT on data/frozen/train.jsonl as-is (2,000 audited windows)",
    "status": "evaluated",
-   "status_note": "Trained and evaluated on Kaggle (private notebook sentinelai-arm-b-train-eval, T4; 250 steps in 4,910 s). Strong on attack families seen in training, but called every malicious window from families absent in training benign. The adapter is not published; publishing needs the owner's approval. See docs/results.md.",
-   "artifact": null,
+   "status_note": "Trained and evaluated on Kaggle (private notebook sentinelai-arm-b-train-eval, T4; 250 steps in 4,910 s). Strong on attack families seen in training, but called every malicious window from families absent in training benign. The adapter is uploaded PRIVATELY to Hugging Face (Amby123/sentinelai-qwen3.5-2b-lora) and Kaggle Models (amberleya/sentinelai-qwen3-5-2b-lora); public release needs the owner's approval. It is not served by this app. See docs/results.md.",
+   "artifact": {
+    "location": "Hugging Face + Kaggle Models (private)",
+    "uri": "https://huggingface.co/Amby123/sentinelai-qwen3.5-2b-lora",
+    "verified": true
+   },
    "config": {
     "method": "LoRA SFT",
     "train_rows": 2000,

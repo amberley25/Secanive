@@ -8,7 +8,7 @@ import Models from '../pages/Models'
 import Evaluation from '../pages/Evaluation'
 import * as sample from '../lib/sample'
 
-afterEach(() => vi.restoreAllMocks())
+afterEach(async () => { vi.restoreAllMocks(); (await import('../lib/api')).clearApiCache() })
 
 describe('format helpers', () => {
   it('formats numbers and labels', () => {

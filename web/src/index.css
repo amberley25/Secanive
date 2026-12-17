@@ -72,7 +72,7 @@ body {
          focus:border-violet/60 focus:outline-none focus:ring-2 focus:ring-violet/20 transition;
 }
 @utility btn { @apply inline-flex items-center justify-center gap-2 rounded-md px-3.5 py-2 text-sm font-medium transition focus-ring disabled:opacity-50 disabled:cursor-not-allowed; }
-@utility btn-primary { @apply btn text-bg bg-violet hover:brightness-110; }
+@utility btn-primary { @apply btn whitespace-nowrap text-bg bg-violet hover:brightness-110; }
 @utility btn-ghost { @apply btn text-ink-2 border border-line bg-surface-2 hover:bg-surface-3 hover:text-ink; }
 @utility skeleton { @apply animate-pulse rounded-md bg-surface-3/70; }
 .fade-in { animation: fade .25s ease-out both; }

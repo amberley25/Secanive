@@ -42,15 +42,15 @@ function ResultsCharts({ e }: { e: Evaluation }) {
   const u = e.by_family?.test_ood?.summary?.B, k = e.by_family?.test_id?.summary?.B
   return <>
     <div className="grid gap-6 xl:grid-cols-3">
-      <Card title="Base vs fine-tuned" subtitle="Test · known sources, % (higher is better)" provenance="real">
+      <Card title="Base vs fine-tuned" subtitle="Test · known sources, %" provenance="real">
         <GroupedBar data={metrics} x="metric" series={ARMS} domain={[0, 100]} unit="%" height={270} wrap />
         <HowToRead>Grey is the untouched base model (A), blue is the same model after fine-tuning (B). Evidence = cited the right lines; Valid JSON = answer in the required format; Gaps flagged = correctly said "insufficient evidence". Fine-tuning lifts every score.</HowToRead>
       </Card>
-      <Card title="Known vs unseen log sources" subtitle="Macro-F1, % (higher is better)" provenance="real">
+      <Card title="Known vs unseen sources" subtitle="Macro-F1, %" provenance="real">
         <GroupedBar data={sources} x="split" series={ARMS} domain={[0, 100]} unit="%" height={270} wrap />
         <HowToRead>Macro-F1 averages how well each verdict is caught. On log sources the model never trained on (EDR, Kubernetes) the fine-tuned score drops sharply.</HowToRead>
       </Card>
-      <Card title="Attacks detected" subtitle="% of malicious windows called malicious" provenance="real">
+      <Card title="Attacks detected" subtitle="% of attacks called malicious" provenance="real">
         <GroupedBar data={families} x="group" series={ARMS} domain={[0, 100]} unit="%" height={270} wrap />
         <HowToRead>The key finding. The fine-tuned model catches attack families it was trained on, but almost none it never saw ({k && <>{k.unseen_malicious_detected} of {k.unseen_malicious_n} on known sources</>}{u && <>; {u.unseen_malicious_detected} of {u.unseen_malicious_n} when the log sources are new too</>}).</HowToRead>
       </Card>
