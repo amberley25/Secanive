@@ -1,6 +1,6 @@
 # Final submission status
 
-Last updated: Thu 17 Dec 2026, 10:50 IST. Deadline: Thu 17 Dec 2026, 23:59 IST.
+Last updated: Thu 17 Dec 2026, 11:00 IST.
 Experiment branch: `claude/project-thread-t0qjv9`. App: [PR #1](https://github.com/amberley25/SentinelAI/pull/1) (`claude/project-thread-osuclj`, unmerged). The website section is maintained by the website thread.
 
 ## Completed and verified
@@ -22,6 +22,7 @@ Experiment branch: `claude/project-thread-t0qjv9`. App: [PR #1](https://github.c
 | Website UI refinement | Restrained SOC styling (graphite palette, one accent, no gradients/glow, distinct demo colour); Overview states the core contribution and the unseen-family limitation. Previous look recoverable at commit `50c6b6b` |
 | PR #1 review | Frozen data unchanged vs base and matches manifest; no secrets in tree or history; no weights, databases or private files; largest files are the rejected Adaption output (5.6 MB) and arm B training file (4.2 MB), kept as evidence. Review in the PR description. PR base is the data-audit branch, not `main` |
 | Local preview | Amber's laptop runs commit `ef97866` at http://localhost:8000; scores ready about 6 s after start. Restart with `.\scripts\serve.ps1` after shutdown or sign-out. Sign-in and log analysis not yet tried on the laptop |
+| Hugging Face upload bundle | `/mnt/project-files/sentinelai/hf_model/` (7 files): adapter weights sha256 `20dbffbc…` equal to the Kaggle final checkpoint; loading the bundle on CPU reproduced the recorded Kaggle answer for `test_id-00006` exactly; model card leads with the unseen-family limitation |
 | Docs | README, methodology, data audit, architecture, limitations, reproducibility, results, AD failure report, AutoScientist status, Visualize guide, demo script, model card |
 
 ## Completed but not independently verified
@@ -34,7 +35,6 @@ Experiment branch: `claude/project-thread-t0qjv9`. App: [PR #1](https://github.c
 
 | Item | Status |
 | --- | --- |
-| Hugging Face bundle | `/mnt/project-files/sentinelai/hf_model/`: model card, adapter config, training config, eval results, prompt ready; adapter weights being copied out of Kaggle (log export in 9 parts, sha256 checked at the end) |
 
 ## Blocked
 
@@ -61,7 +61,7 @@ See `/mnt/project-files/sentinelai/submission/actions_for_amber.md` (most urgent
 - [x] Adaptive Data failure documented
 - [x] AutoScientist status verified honestly
 - [ ] Visualize screenshots captured (Amber)
-- [ ] Hugging Face repository created and verified
+- [ ] Hugging Face repository created and verified (bundle ready; Amber creates the repo)
 - [ ] Hugging Face link ready
 - [ ] Kaggle notebook link public and checked logged out
 - [x] Website functionality verified (website thread)
