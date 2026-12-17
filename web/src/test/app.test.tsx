@@ -111,3 +111,17 @@ describe('user manual', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
   })
 })
+
+describe('api cache', () => {
+  it('is cleared when the signed-in user changes', async () => {
+    const { useApi, setAccessToken } = await import('../lib/api')
+    const f = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify({ who: 'first' })))
+    function P() { const s = useApi<{ who: string }>('/cache-probe'); return <span>{s.data?.who ?? 'none'}</span> }
+    const r = render(<P />); await waitFor(() => expect(screen.getByText('first')).toBeTruthy()); r.unmount()
+    setAccessToken('token-of-second-user')
+    f.mockReturnValue(new Promise(() => {}))
+    render(<P />)
+    expect(screen.getByText('none')).toBeTruthy()
+    setAccessToken(null)
+  })
+})

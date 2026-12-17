@@ -5,8 +5,10 @@ export class ApiError extends Error {
 }
 
 let accessToken: string | null = null
+// Last response per path: a page you return to shows its data at once while it refreshes. Cleared whenever the signed-in user (token) changes.
+const cache = new Map<string, unknown>()
 /** Set by the auth provider: signed-in requests use the user's Supabase history (row-level security). */
-export function setAccessToken(t: string | null) { accessToken = t }
+export function setAccessToken(t: string | null) { if (t !== accessToken) cache.clear(); accessToken = t }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response
@@ -46,8 +48,6 @@ export const DATASET = 'astraea-sentinel-v1'
 
 export interface AsyncState<T> { data: T | undefined; error: ApiError | undefined; loading: boolean; reload: () => void }
 
-// Last response per path (and sign-in state): a page you return to shows its data at once while it refreshes.
-const cache = new Map<string, unknown>()
 const key = (p: string) => `${accessToken ? 'u' : 'a'}:${p}`
 export function clearApiCache() { cache.clear() }
 
