@@ -1,3 +1,5 @@
 # Frozen data must stay byte-identical on every OS (sha256 in data/frozen/manifest.json).
 # Without this, Git for Windows may convert line endings on checkout and the integrity check fails.
 data/frozen/** -text
+# Recorded model outputs are checksummed too (results/baseline_A/SHA256SUMS); keep them byte-exact.
+results/** -text

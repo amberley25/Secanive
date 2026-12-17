@@ -12,7 +12,9 @@ import json
 from functools import lru_cache
 from pathlib import Path
 
-from sentinel.eval.metrics import Scored, bootstrap_ci, paired_bootstrap, score_one, summary
+from sentinel.eval.metrics import Scored, score_one, summary
+
+from . import fastboot
 from sentinel.eval.parse import parse_output, quote_is_verbatim
 
 from .dataset import SPLITS, DatasetService
@@ -192,7 +194,7 @@ def _recompute(path: str, _mtime: int, split: str, ds: DatasetService) -> dict:
     cov["complete"] = cov["missing"] == 0 and cov["unknown_ids"] == 0
     if not sc:
         return {"metrics": None, "ci95": {}, "coverage": cov}
-    ci = {m: list(bootstrap_ci(sc, m, n_boot=N_BOOT)) for m in CI_METRICS}  # same draws and seed as scripts/07_report.py
+    ci = fastboot.bootstrap_cis(sc, CI_METRICS, N_BOOT)  # identical to metrics.bootstrap_ci, same draws as scripts/07_report.py
     return {"metrics": summary(sc), "ci95": ci, "coverage": cov}
 
 
@@ -200,11 +202,8 @@ _COMPARE_CACHE: dict[tuple, dict] = {}
 
 
 def _compare(sa: list[Scored], sb: list[Scored], a: str, b: str) -> dict:
-    out = {"a": a, "b": b, "n": len(sa), "metrics": {}}
-    for m in ("macro_f1", "evidence_accuracy", "valid_json_rate", "insufficient_recall", "confident_wrong_on_insufficient"):
-        r = paired_bootstrap(sa, sb, m, n_boot=N_BOOT, seed=0)
-        out["metrics"][m] = {"delta": r["delta"], "ci95": list(r["ci95"]), "p_le_0": r["p_le_0"]}
-    return out
+    ms = ("macro_f1", "evidence_accuracy", "valid_json_rate", "insufficient_recall", "confident_wrong_on_insufficient")
+    return {"a": a, "b": b, "n": len(sa), "metrics": fastboot.paired(sa, sb, ms, N_BOOT)}
 
 
 def family_breakdown(p: "Predictions", split: str) -> dict:
