@@ -7,7 +7,7 @@
   --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Graphite neutrals, one accent. "violet" is kept as the accent token name so existing classes keep working. */
-  --color-bg: #0c0e12;
+  --color-bg: #0a0f12;
   --color-surface-1: #12151b;
   --color-surface-2: #171b22;
   --color-surface-3: #1e232c;
@@ -17,8 +17,8 @@
   --color-ink-2: #a7afbd;
   --color-ink-3: #717b8c;
 
-  --color-violet: #6d9eeb;
-  --color-blue: #6d9eeb;
+  --color-violet: #3dbaa8;
+  --color-blue: #3dbaa8;
   --color-cyan: #5fb3c4;
   --color-demo: #b48ee0;
   --color-code: #0a0c0f;  /* reserved for the rule-based demo label, never used for model output */
@@ -42,8 +42,8 @@
   --color-ink: #14171c;
   --color-ink-2: #444d5a;
   --color-ink-3: #67707e;
-  --color-violet: #2f6fd6;
-  --color-blue: #2f6fd6;
+  --color-violet: #0d7d6f;
+  --color-blue: #0d7d6f;
   --color-cyan: #0b7285;
   --color-demo: #7a4cc2;
   --color-code: #f6f7f9;
