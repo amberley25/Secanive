@@ -2,6 +2,14 @@
 
 All numbers come from `results/RESULTS.md` (official metrics, `scripts/07_report.py`) and `results/diagnostics.md` (diagnostic breakdowns, `scripts/08_diagnose.py`), both recomputed from the committed raw generations in `results/kaggle/`. Arm A's original report is frozen in `results/baseline_A/` with checksums.
 
+## Key research finding
+
+SentinelAI demonstrates that fine-tuning can substantially improve structured output compliance and performance on familiar attack families without producing reliable generalisation to unfamiliar threats.
+
+The experiment highlights an important distinction: **a model that produces valid, evidence-formatted security assessments is not necessarily a model that can reliably identify malicious activity.** The fine-tuned model answers in perfect JSON with verbatim evidence, yet flagged 0 of 76 and 1 of 320 malicious windows from attack families it had not seen, calling them benign.
+
+This negative result is a central finding of the project, not a limitation hidden behind aggregate metrics.
+
 ## Headline
 
 | Test set | Metric | A: base Qwen3.5-2B | B: LoRA fine-tune | B minus A (95% CI) |
