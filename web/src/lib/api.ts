@@ -17,7 +17,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   try {
     res = await fetch(`/api${path}`, { ...init, headers })
   } catch {
-    throw new ApiError(0, 'Cannot reach the SentinelAI API. Is the backend running on port 8000?')
+    throw new ApiError(0, 'Cannot reach the SECANIVE API. Is the backend running on port 8000?')
   }
   if (!res.ok) {
     let msg = `${res.status} ${res.statusText}`

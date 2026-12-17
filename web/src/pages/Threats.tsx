@@ -24,9 +24,9 @@ export default function Threats() {
   return (
     <>
       <PageHeader eyebrow="Operate" title="Threat Intelligence"
-        desc="Attack techniques represented in the SentinelAI corpus, how often they appear, where their evidence comes from, and what an analyst needs to see to confirm them."
+        desc="Attack techniques represented in the SECANIVE corpus, how often they appear, where their evidence comes from, and what an analyst needs to see to confirm them."
         actions={<Segmented value={split} onChange={setSplit} options={[{ value: 'all', label: 'All' }, { value: 'train', label: 'Train' }, { value: 'test_id', label: 'Test·known' }, { value: 'test_ood', label: 'Test·unseen' }]} />} />
-      <Notice kind="info">Built from the synthetic, re-dated dataset windows (real data, synthetic origin). Trends reflect how the corpus was constructed, not live incidents. ATT&CK mappings are SentinelAI's own reading of each template.</Notice>
+      <Notice kind="info">Built from the synthetic, re-dated dataset windows (real data, synthetic origin). Trends reflect how the corpus was constructed, not live incidents. ATT&CK mappings are SECANIVE's own reading of each template.</Notice>
       <Async state={s} rows={8}>{d => <>
         <div className="mt-6 grid gap-6 xl:grid-cols-2">
           <Card title="Threat categories" subtitle="Malicious + insufficient-evidence windows by tactic" provenance="real">

@@ -153,8 +153,8 @@ def test_serves_built_site_with_spa_fallback(client):
     dist = ROOT / "web" / "dist" / "index.html"
     if not dist.exists():
         pytest.skip("web/dist not built")
-    assert "SentinelAI" in client.get("/").text
-    assert "SentinelAI" in client.get("/datasets").text
+    assert "SECANIVE" in client.get("/").text
+    assert "SECANIVE" in client.get("/datasets").text
     assert client.get("/api/nope").status_code == 404
     assert client.get("/../pyproject.toml").status_code in (200, 404) and "setuptools" not in client.get("/../pyproject.toml").text
 
