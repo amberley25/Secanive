@@ -1,22 +1,33 @@
 import { Route, Routes, Link } from 'react-router-dom'
 import Layout from './components/Layout'
 import Overview from './pages/Overview'
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { LoadingBlock } from './components/ui'
-const About = lazy(() => import('./pages/About'))
-const Analytics = lazy(() => import('./pages/Analytics'))
-const Analyze = lazy(() => import('./pages/Analyze'))
-const Datasets = lazy(() => import('./pages/Datasets'))
-const Evaluation = lazy(() => import('./pages/Evaluation'))
-const Evidence = lazy(() => import('./pages/Evidence'))
-const Experiments = lazy(() => import('./pages/Experiments'))
-const Models = lazy(() => import('./pages/Models'))
-const Threats = lazy(() => import('./pages/Threats'))
+const loadAbout = () => import('./pages/About')
+const About = lazy(loadAbout)
+const loadAnalytics = () => import('./pages/Analytics')
+const Analytics = lazy(loadAnalytics)
+const loadAnalyze = () => import('./pages/Analyze')
+const Analyze = lazy(loadAnalyze)
+const loadDatasets = () => import('./pages/Datasets')
+const Datasets = lazy(loadDatasets)
+const loadEvaluation = () => import('./pages/Evaluation')
+const Evaluation = lazy(loadEvaluation)
+const loadEvidence = () => import('./pages/Evidence')
+const Evidence = lazy(loadEvidence)
+const loadExperiments = () => import('./pages/Experiments')
+const Experiments = lazy(loadExperiments)
+const loadModels = () => import('./pages/Models')
+const Models = lazy(loadModels)
+const loadThreats = () => import('./pages/Threats')
+const Threats = lazy(loadThreats)
 import { EmptyState } from './components/ui'
 
 const S = ({ children }: { children: React.ReactNode }) => <Suspense fallback={<div className="card p-6"><LoadingBlock rows={6} /></div>}>{children}</Suspense>
 
 export default function App() {
+  // Fetch every page's code in the background after first paint, so switching pages never shows a blank loading state.
+  useEffect(() => { const t = setTimeout(() => { for (const l of [loadAbout, loadAnalytics, loadAnalyze, loadDatasets, loadEvaluation, loadEvidence, loadExperiments, loadModels, loadThreats]) l().catch(() => {}) }, 800); return () => clearTimeout(t) }, [])
   return (
     <Routes>
       <Route element={<Layout />}>

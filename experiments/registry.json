@@ -121,7 +121,7 @@
     "compute": "Adaption platform",
     "adaption_credits": "unknown"
    },
-   "outcome": null
+   "outcome": "Not run. The owner chose two arms (A base, B standard LoRA) on 16 Dec; no AutoScientist runs and no credits spent."
   }
  ]
 }

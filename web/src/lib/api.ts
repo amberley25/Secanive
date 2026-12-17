@@ -5,8 +5,10 @@ export class ApiError extends Error {
 }
 
 let accessToken: string | null = null
+// Last response per path: a page you return to shows its data at once while it refreshes. Cleared whenever the signed-in user (token) changes.
+const cache = new Map<string, unknown>()
 /** Set by the auth provider: signed-in requests use the user's Supabase history (row-level security). */
-export function setAccessToken(t: string | null) { accessToken = t }
+export function setAccessToken(t: string | null) { if (t !== accessToken) cache.clear(); accessToken = t }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response
@@ -46,9 +48,12 @@ export const DATASET = 'astraea-sentinel-v1'
 
 export interface AsyncState<T> { data: T | undefined; error: ApiError | undefined; loading: boolean; reload: () => void }
 
+const key = (p: string) => `${accessToken ? 'u' : 'a'}:${p}`
+export function clearApiCache() { cache.clear() }
+
 /** GET with loading/error state. Re-fetches when `path` changes; pass null to skip. */
 export function useApi<T>(path: string | null): AsyncState<T> {
-  const [data, setData] = useState<T>()
+  const [data, setData] = useState<T | undefined>(() => (path === null ? undefined : cache.get(key(path)) as T | undefined))
   const [error, setError] = useState<ApiError>()
   const [loading, setLoading] = useState(path !== null)
   const [tick, setTick] = useState(0)
@@ -57,8 +62,10 @@ export function useApi<T>(path: string | null): AsyncState<T> {
     if (path === null) { setLoading(false); return }
     const my = ++seq.current
     setLoading(true); setError(undefined)
+    if (cache.has(key(path))) setData(cache.get(key(path)) as T)
+    const k = key(path)
     api.get<T>(path)
-      .then(d => { if (my === seq.current) setData(d) })
+      .then(d => { cache.set(k, d); if (my === seq.current) setData(d) })
       .catch(e => { if (my === seq.current) setError(e instanceof ApiError ? e : new ApiError(0, String(e))) })
       .finally(() => { if (my === seq.current) setLoading(false) })
   }, [path, tick])

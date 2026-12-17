@@ -7,15 +7,18 @@ import { useAuth } from '../lib/auth'
 export function AccountButton() {
   const { enabled, ready, session, signOut } = useAuth()
   const [open, setOpen] = useState(false)
-  if (!ready || !enabled) return null
+  const local = <span title="Signed out: your analyses are saved only in the local database on this machine" className="hidden items-center gap-1.5 whitespace-nowrap rounded-full border border-line bg-surface-2 px-2.5 py-1 text-[11px] text-ink-3 lg:inline-flex"><HardDrive size={12} />Saving on this device</span>
+  if (!ready) return null
+  if (!enabled) return local
   if (session) return (
     <div className="flex items-center gap-2">
-      <span title="Analysis history is saved to your Supabase account" className="hidden items-center gap-1.5 rounded-full border border-cyan/30 bg-cyan/10 px-2.5 py-1 text-[11px] text-cyan sm:inline-flex"><Cloud size={12} />{session.user.email}</span>
+      <span title="Signed in: your analyses are saved to your SentinelAI account (Supabase), visible only to you" className="hidden items-center gap-1.5 whitespace-nowrap rounded-full border border-cyan/30 bg-cyan/10 px-2.5 py-1 text-[11px] text-cyan sm:inline-flex"><Cloud size={12} />Synced · {session.user.email}</span>
       <button aria-label="Sign out" title="Sign out" onClick={signOut} className="rounded-lg p-1.5 text-ink-3 hover:bg-surface-2 hover:text-ink"><LogOut size={16} /></button>
     </div>
   )
   return (<>
-    <button onClick={() => setOpen(true)} className="btn-ghost !px-2.5 !py-1 text-xs"><UserRound size={13} />Sign in</button>
+    {local}
+    <button onClick={() => setOpen(true)} className="btn-ghost whitespace-nowrap !px-2.5 !py-1 text-xs"><UserRound size={13} />Sign in</button>
     {open && <SignInDialog onClose={() => setOpen(false)} />}
   </>)
 }
@@ -32,7 +35,7 @@ function SignInDialog({ onClose }: { onClose: () => void }) {
     const r = mode === 'in' ? await signIn(email, pw) : await signUp(email, pw)
     setBusy(false)
     if (r === null) onClose()
-    else if (r === 'CHECK_EMAIL') setMsg({ kind: 'ok', text: 'Check your inbox and click the confirmation link, then come back here and sign in.' })
+    else if (r === 'CHECK_EMAIL') { setMode('in'); setMsg({ kind: 'ok', text: 'Account created. Open the confirmation email and click the link (if it opens a localhost:3000 error page, that is expected: your account is still confirmed). Then sign in here with the same email and password.' }) }
     else setMsg({ kind: 'err', text: r })
   }
   return createPortal(

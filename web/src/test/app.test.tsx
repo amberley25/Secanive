@@ -8,7 +8,7 @@ import Models from '../pages/Models'
 import Evaluation from '../pages/Evaluation'
 import * as sample from '../lib/sample'
 
-afterEach(() => vi.restoreAllMocks())
+afterEach(async () => { vi.restoreAllMocks(); (await import('../lib/api')).clearApiCache() })
 
 describe('format helpers', () => {
   it('formats numbers and labels', () => {
@@ -81,5 +81,47 @@ describe('pages', () => {
     expect(screen.getByText('50.0%')).toBeInTheDocument()
     expect(screen.getByText('Invalid')).toBeInTheDocument()
     expect(screen.queryByText('Sample data')).not.toBeInTheDocument()
+  })
+})
+
+describe('theme', () => {
+  it('toggles between dark and light and remembers the choice', async () => {
+    const { ThemeProvider, useTheme } = await import('../lib/theme')
+    const { fireEvent } = await import('@testing-library/react')
+    function Probe() { const { theme, toggle } = useTheme(); return <button onClick={toggle}>{theme}</button> }
+    localStorage.removeItem('sentinel-theme')
+    render(<ThemeProvider><Probe /></ThemeProvider>)
+    expect(screen.getByRole('button').textContent).toBe('dark')
+    fireEvent.click(screen.getByRole('button'))
+    await waitFor(() => expect(document.documentElement.dataset.theme).toBe('light'))
+    expect(localStorage.getItem('sentinel-theme')).toBe('light')
+  })
+})
+
+describe('user manual', () => {
+  it('opens on the current page section and closes with Escape', async () => {
+    const { default: UserManual } = await import('../components/UserManual')
+    const { MemoryRouter } = await import('react-router-dom')
+    const { fireEvent } = await import('@testing-library/react')
+    render(<MemoryRouter initialEntries={['/evaluation']}><UserManual /></MemoryRouter>)
+    fireEvent.click(screen.getByRole('button', { name: 'Open user manual' }))
+    expect(screen.getByRole('dialog', { name: 'User manual' })).toBeTruthy()
+    expect(screen.getByText('This page: Evaluation')).toBeTruthy()
+    fireEvent.keyDown(window, { key: 'Escape' })
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+  })
+})
+
+describe('api cache', () => {
+  it('is cleared when the signed-in user changes', async () => {
+    const { useApi, setAccessToken } = await import('../lib/api')
+    const f = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify({ who: 'first' })))
+    function P() { const s = useApi<{ who: string }>('/cache-probe'); return <span>{s.data?.who ?? 'none'}</span> }
+    const r = render(<P />); await waitFor(() => expect(screen.getByText('first')).toBeTruthy()); r.unmount()
+    setAccessToken('token-of-second-user')
+    f.mockReturnValue(new Promise(() => {}))
+    render(<P />)
+    expect(screen.getByText('none')).toBeTruthy()
+    setAccessToken(null)
   })
 })

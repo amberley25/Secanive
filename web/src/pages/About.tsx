@@ -32,7 +32,7 @@ export default function About() {
         </Section>
         <Section title="Status">
           <ul className="space-y-2">
-            {[['Data audit and frozen splits', 'completed'], ['Website, API and demo analyzer', 'implemented'], ['Adaption Adaptive Data refinement', 'rejected'], ['Arm A evaluation and arm B LoRA training (Kaggle)', 'completed'], ['Hugging Face / Kaggle release', 'pending']].map(([k, s]) => (
+            {[['Data audit and frozen splits', 'completed'], ['Website, API and demo analyzer', 'implemented'], ['Adaption Adaptive Data refinement', 'rejected'], ['Arm A evaluation and arm B LoRA training (Kaggle)', 'completed'], ['Adapter uploaded privately (Hugging Face, Kaggle)', 'completed'], ['Public release', 'pending']].map(([k, s]) => (
               <li key={k} className="flex items-center justify-between gap-3"><span>{k}</span><StatusPill status={s} /></li>))}
           </ul>
         </Section>
@@ -71,7 +71,7 @@ export default function About() {
         <Section title="Links">
           <ul className="space-y-2">
             <li className="flex items-center gap-2"><GitBranch size={15} /><a href="https://github.com/amberley25/SentinelAI" target="_blank" rel="noreferrer" className="text-violet hover:underline">github.com/amberley25/SentinelAI</a><span className="text-xs text-ink-3">(private)</span></li>
-            <li className="flex items-center gap-2"><span className="w-[15px] text-center">🤗</span><span>Hugging Face model</span><StatusPill status="pending" /><span className="text-xs text-ink-3">published only after evaluation and approval</span></li>
+            <li className="flex items-center gap-2"><span className="w-[15px] text-center">🤗</span><span>Hugging Face model</span><StatusPill status="pending" /><span className="text-xs text-ink-3">uploaded privately; public after owner approval</span></li>
             <li className="flex items-center gap-2"><span className="w-[15px] text-center">K</span><span>Kaggle notebook</span><StatusPill status="pending" /></li>
           </ul>
         </Section>

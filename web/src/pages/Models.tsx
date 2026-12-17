@@ -5,7 +5,7 @@ import { ARM_COLOR } from '../components/charts'
 import { useApi } from '../lib/api'
 import type { Model, ModelResult, ModelsResponse } from '../lib/types'
 
-const PIPE: [string, string][] = [['Data frozen and audited', 'completed'], ['Adaption refinement tested', 'rejected'], ['Arm A evaluated, arm B trained (Kaggle)', 'completed'], ['Results re-scored in the app', 'pending'], ['Published (HF, Kaggle)', 'pending']]
+const PIPE: [string, string][] = [['Data frozen and audited', 'completed'], ['Adaption refinement tested', 'rejected'], ['Arm A evaluated, arm B trained (Kaggle)', 'completed'], ['Results re-scored in the app', 'completed'], ['Adapter uploaded privately (HF, Kaggle)', 'completed'], ['Public release (awaits approval)', 'pending']]
 const pctv = (x?: number | null) => (x == null ? '—' : `${(100 * x).toFixed(1)}%`)
 const res = (m: Model, sp: 'test_id' | 'test_ood', k: keyof ModelResult) => { const r = m.results?.[sp]; return r && r.complete ? pctv(r[k] as number) : '—' }
 
@@ -61,9 +61,9 @@ export default function Models() {
           </Card>
           <Card title="Deployment status" provenance="real">
             <div className="grid gap-3 sm:grid-cols-3">
-              {[[Box, 'Model registry', 'models/registry.json'], [Cpu, 'Live inference', d.live_model.state === 'ready' ? `${d.live_model.model}${d.live_model.adapter ? ' + LoRA' : ''}` : d.live_model.state === 'not_configured' ? 'Not configured (demo only)' : d.live_model.state.replace('_', ' ')], [Rocket, 'Hugging Face', 'Not published']].map(([I, k, v]) => {
+              {[[Box, 'Model registry', 'models/registry.json'], [Cpu, 'Live inference', d.live_model.state === 'ready' ? `${d.live_model.model}${d.live_model.adapter ? ' + LoRA' : ''}` : d.live_model.state === 'not_configured' ? 'Not configured (demo only)' : d.live_model.state.replace('_', ' ')], [Rocket, 'Hugging Face', 'Uploaded, private']].map(([I, k, v]) => {
                 const Icon = I as typeof Box
-                return <div key={k as string} className="rounded-lg border border-line bg-surface-2/60 p-3"><Icon size={16} className="text-ink-3" /><div className="label mt-2 !text-[10px]">{k as string}</div><div className="mt-0.5 text-sm text-ink">{v as string}</div></div>
+                return <div key={k as string} className="rounded-lg border border-line bg-surface-2/60 p-3"><Icon size={16} className="text-ink-3" /><div className="label mt-2 !text-[10px]">{k as string}</div><div className="mt-0.5 break-words text-sm text-ink [overflow-wrap:anywhere]">{v as string}</div></div>
               })}
             </div>
             <p className="mt-4 text-xs leading-relaxed text-ink-3">There is no hosted model. Recorded test-set answers are shown in the Evidence Explorer. A server started with <span className="mono">SENTINEL_MODEL</span> (and <span className="mono">SENTINEL_ADAPTER</span> for arm B) offers live answers on the Event Analysis page; otherwise it offers only the <ProvenanceBadge kind="demo" /> analyzer. Registry updated {d.updated}. <Link to="/experiments" className="text-violet">Experiments</Link></p>

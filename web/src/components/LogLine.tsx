@@ -39,7 +39,7 @@ export function LogLine({ line, highlight = true, onPick }: { line: LineInfo; hi
 }
 
 export function LogView({ lines, onPick }: { lines: LineInfo[]; onPick?: (n: number) => void }) {
-  return <div className="overflow-hidden rounded-lg border border-line bg-[#0a0c0f] py-1">{lines.map(l => <LogLine key={l.n} line={l} onPick={onPick} />)}</div>
+  return <div className="overflow-hidden rounded-lg border border-line bg-code py-1">{lines.map(l => <LogLine key={l.n} line={l} onPick={onPick} />)}</div>
 }
 
 export function IndicatorChips({ lines }: { lines: LineInfo[] }) {

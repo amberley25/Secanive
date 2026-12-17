@@ -1,10 +1,11 @@
-import { Activity, ArrowRight, Boxes, Database, FileSearch, ShieldAlert, ShieldCheck, ShieldQuestion } from 'lucide-react'
+import { Activity, ArrowRight, Boxes, Database, FileSearch, Info } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { HBar, SERIES, Donut } from '../components/charts'
-import { Async, Card, EmptyState, PageHeader, ProvenanceBadge, Stat, StatusPill, Table, Td, VerdictBadge, VERDICT_COLOR, LoadingBlock, ErrorState } from '../components/ui'
+import { ARM_COLOR, GroupedBar, HBar, SERIES, Donut } from '../components/charts'
+import { Async, Card, EmptyState, PageHeader, ProvenanceBadge, StatusPill, Table, Td, VerdictBadge, VERDICT_COLOR, LoadingBlock, ErrorState } from '../components/ui'
 import { useApi } from '../lib/api'
 import { useAuth } from '../lib/auth'
-import { fmt, pct, splitLabel, when } from '../lib/format'
+import { fmt, splitLabel, when } from '../lib/format'
 import type { AnalysisRow, Evaluation, Experiment, Verdict } from '../lib/types'
 
 interface OverviewData {
@@ -17,6 +18,50 @@ interface OverviewData {
   history: { commit: string; date: string; message: string }[]
 }
 
+const pc = (x: number | null | undefined) => (x == null ? null : Math.round(1000 * x) / 10)
+function HowToRead({ children }: { children: ReactNode }) {
+  return <p className="mt-3 flex gap-1.5 border-t border-line pt-2.5 text-xs leading-relaxed text-ink-3"><Info size={13} className="mt-[2px] shrink-0 text-ink-3" /><span><b className="font-medium text-ink-2">How to read: </b>{children}</span></p>
+}
+const ARMS = [{ key: 'A', name: 'A · Base model', color: ARM_COLOR.A }, { key: 'B', name: 'B · Fine-tuned', color: ARM_COLOR.B }]
+
+function ResultsCharts({ e }: { e: Evaluation }) {
+  const m = (arm: string, split: string) => e.results.find(r => r.arm === arm && r.split === split)?.metrics
+  const metrics = ([['macro_f1', 'Macro F1'], ['evidence_accuracy', 'Evidence'], ['valid_json_rate', 'Valid JSON'], ['insufficient_recall', 'Gaps flagged']] as const)
+    .map(([k, label]) => ({ metric: label, A: pc(m('A', 'test_id')?.[k]), B: pc(m('B', 'test_id')?.[k]) }))
+  const sources = (['test_id', 'test_ood'] as const).map(sp => ({ split: sp === 'test_id' ? 'Known log sources' : 'Unseen log sources', A: pc(m('A', sp)?.macro_f1), B: pc(m('B', sp)?.macro_f1) }))
+  const fam = (sp: 'test_id' | 'test_ood', arm: string, seen: boolean) => {
+    const v = e.by_family?.[sp]?.summary?.[arm]; if (!v) return null
+    const n = seen ? v.seen_malicious_n : v.unseen_malicious_n, k = seen ? v.seen_malicious_detected : v.unseen_malicious_detected
+    return n ? Math.round(1000 * k / n) / 10 : null
+  }
+  const families = [
+    { group: 'Trained families', A: fam('test_id', 'A', true), B: fam('test_id', 'B', true) },
+    { group: 'New families', A: fam('test_id', 'A', false), B: fam('test_id', 'B', false) },
+    { group: 'New families + sources', A: fam('test_ood', 'A', false), B: fam('test_ood', 'B', false) },
+  ]
+  const u = e.by_family?.test_ood?.summary?.B, k = e.by_family?.test_id?.summary?.B
+  return <>
+    <div className="grid gap-6 xl:grid-cols-3">
+      <Card title="Base vs fine-tuned" subtitle="Test · known sources, %" provenance="real">
+        <GroupedBar data={metrics} x="metric" series={ARMS} domain={[0, 100]} unit="%" height={270} wrap />
+        <HowToRead>Grey is the untouched base model (A), blue is the same model after fine-tuning (B). Evidence = cited the right lines; Valid JSON = answer in the required format; Gaps flagged = correctly said "insufficient evidence". Fine-tuning lifts every score.</HowToRead>
+      </Card>
+      <Card title="Known vs unseen sources" subtitle="Macro-F1, %" provenance="real">
+        <GroupedBar data={sources} x="split" series={ARMS} domain={[0, 100]} unit="%" height={270} wrap />
+        <HowToRead>Macro-F1 averages how well each verdict is caught. On log sources the model never trained on (EDR, Kubernetes) the fine-tuned score drops sharply.</HowToRead>
+      </Card>
+      <Card title="Attacks detected" subtitle="% of attacks called malicious" provenance="real">
+        <GroupedBar data={families} x="group" series={ARMS} domain={[0, 100]} unit="%" height={270} wrap />
+        <HowToRead>The key finding. The fine-tuned model catches attack families it was trained on, but almost none it never saw ({k && <>{k.unseen_malicious_detected} of {k.unseen_malicious_n} on known sources</>}{u && <>; {u.unseen_malicious_detected} of {u.unseen_malicious_n} when the log sources are new too</>}).</HowToRead>
+      </Card>
+    </div>
+    <div className="mt-4 rounded-md border border-ins/35 bg-ins/[0.06] px-4 py-3 text-sm leading-relaxed text-ink-2">
+      <span className="label mr-2 !text-ins">Key research finding</span>
+      Fine-tuning substantially improved structured output and performance on familiar attack families without producing reliable generalisation to unfamiliar threats. A model that produces valid, evidence-formatted assessments is not necessarily one that can reliably identify malicious activity. This negative result is a central finding of the project. <Link to="/evaluation" className="text-violet">See the evidence</Link>
+    </div>
+  </>
+}
+
 export default function Overview() {
   const auth = useAuth()
   const s = useApi<OverviewData>(`/overview?v=${auth.version}`)
@@ -25,30 +70,23 @@ export default function Overview() {
   return (
     <>
       <PageHeader eyebrow="Security operations" title="Overview"
-        desc={<>SentinelAI classifies a window of security log lines as <b className="text-mal">malicious</b>, <b className="text-ben">benign</b> or <b className="text-ins">insufficient evidence</b>, cites the exact lines behind each decision, and says what is missing when the logs cannot decide. Research prototype on synthetic data; not a production security product.</>}
+        desc={<>Labels a window of log lines <b className="text-mal">malicious</b>, <b className="text-ben">benign</b> or <b className="text-ins">insufficient evidence</b> and cites the lines behind it. Research prototype on synthetic data.</>}
         actions={<Link to="/analyze" className="btn-primary"><Activity size={15} />Analyze events</Link>} />
-      {d?.evaluation.has_results && <div className="mb-6 rounded-md border border-line bg-surface-1 px-4 py-3 text-sm leading-relaxed text-ink-2">
-        <span className="label mr-2 !text-ins">Key research finding</span>
-        Fine-tuning substantially improved structured output and performance on familiar attack families without producing reliable generalisation to unfamiliar threats. A model that produces valid, evidence-formatted assessments is not necessarily one that can reliably identify malicious activity. This negative result is a central finding of the project. <Link to="/evaluation" className="text-violet">See the evidence</Link>
-      </div>}
       {s.error && <ErrorState error={s.error} onRetry={s.reload} />}
-      {!d && !s.error && <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">{Array.from({ length: 4 }).map((_, i) => <div key={i} className="card p-4"><LoadingBlock rows={3} /></div>)}</div>}
+      {!d && !s.error && <div className="grid gap-6 xl:grid-cols-3">{Array.from({ length: 3 }).map((_, i) => <div key={i} className="card p-4"><LoadingBlock rows={6} /></div>)}</div>}
       {d && <>
-        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          <Stat label="Security events (windows)" value={fmt(d.dataset.windows)} sub={`${fmt(d.dataset.lines)} log lines`} accent="violet" icon={<Database size={16} />} provenance="real" />
-          <Stat label="Malicious" value={fmt(d.dataset.verdicts.malicious)} sub={`${pct(d.dataset.verdicts.malicious, d.dataset.windows)} of windows`} accent="mal" icon={<ShieldAlert size={16} />} provenance="real" />
-          <Stat label="Benign" value={fmt(d.dataset.verdicts.benign)} sub={`${pct(d.dataset.verdicts.benign, d.dataset.windows)} of windows`} accent="ben" icon={<ShieldCheck size={16} />} provenance="real" />
-          <Stat label="Insufficient evidence" value={fmt(d.dataset.verdicts.insufficient_evidence)} sub={`${pct(d.dataset.verdicts.insufficient_evidence, d.dataset.windows)} of windows`} accent="ins" icon={<ShieldQuestion size={16} />} provenance="real" />
-        </div>
-        <p className="mt-2 text-xs text-ink-3">Counts are gold labels of the frozen, synthetic SentinelAI evaluation corpus (all splits). Your own analyses are counted separately below.</p>
+        {d.evaluation.has_results ? <ResultsCharts e={d.evaluation} />
+          : <Card title="Model results" provenance="pending"><EmptyState title="No evaluation results yet">Charts appear here once an evaluation run writes results.</EmptyState></Card>}
 
         <div className="mt-6 grid gap-6 xl:grid-cols-3">
           <Card title="Threat distribution" subtitle="Malicious + insufficient-evidence windows by ATT&CK tactic" provenance="real" className="xl:col-span-2">
-            <HBar data={d.threat_distribution} x="windows" y="category" color={SERIES[0]} height={Math.max(200, d.threat_distribution.length * 34)} />
+            <HBar data={d.threat_distribution} x="windows" y="category" color={SERIES[0]} height={Math.max(200, d.threat_distribution.length * 30)} />
+            <HowToRead>Each bar counts dataset windows whose attack (or suspected attack) belongs to that MITRE ATT&CK tactic. Longer bar = more examples of that behaviour in the data.</HowToRead>
           </Card>
-          <Card title="Label mix" subtitle="All frozen splits" provenance="real">
+          <Card title="Label mix" subtitle={`${fmt(d.dataset.windows)} windows · ${fmt(d.dataset.lines)} log lines`} provenance="real">
             <Donut data={(['malicious', 'insufficient_evidence', 'benign'] as Verdict[]).map(v => ({ name: v === 'insufficient_evidence' ? 'Insufficient' : v[0].toUpperCase() + v.slice(1), value: d.dataset.verdicts[v], color: VERDICT_COLOR[v] }))}
               center={<><div className="text-xl font-semibold tabular-nums">{fmt(d.dataset.windows)}</div><div className="text-[11px] text-ink-3">windows</div></>} />
+            <HowToRead>Gold labels of the frozen, synthetic evaluation corpus (all splits). A <i>window</i> is a short run of log lines judged together.</HowToRead>
           </Card>
         </div>
 
@@ -77,8 +115,6 @@ export default function Overview() {
                   <StatusPill status={m.status} />
                 </li>))}
             </ul>
-            {(() => { const u = d.evaluation.by_family?.test_ood?.summary?.B; return u && u.unseen_malicious_n > 0 && u.unseen_malicious_detected / u.unseen_malicious_n < 0.5
-              ? <p className="mt-4 rounded-md border border-ins/35 bg-ins/[0.06] px-3 py-2 text-xs leading-relaxed text-ink-2"><b className="text-ink">Key finding:</b> fine-tuning fixed the output format and familiar attack families, but the fine-tuned model detected only {u.unseen_malicious_detected} of {u.unseen_malicious_n} attacks from families it never saw in training (unseen sources).</p> : null })()}
             <p className="mt-3 text-xs leading-relaxed text-ink-3">{d.evaluation.has_results ? 'Measured on the frozen test sets and re-scored by this app.' : 'No scores are shown until an evaluation run writes results.'} <Link to="/evaluation" className="text-violet">Evaluation</Link></p>
           </Card>
         </div>

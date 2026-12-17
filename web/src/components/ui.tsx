@@ -152,7 +152,7 @@ export function CopyButton({ text, label }: { text: string; label?: string }) {
 
 export function Code({ children, className }: { children: string; className?: string }) {
   return (
-    <div className={clsx('group relative rounded-lg border border-line bg-[#0a0c0f] ', className)}>
+    <div className={clsx('group relative rounded-lg border border-line bg-code ', className)}>
       <pre className="mono overflow-x-auto whitespace-pre-wrap break-words p-3 pr-9 leading-relaxed text-ink-2">{children}</pre>
       <div className="absolute right-1.5 top-1.5 opacity-60 group-hover:opacity-100"><CopyButton text={children} /></div>
     </div>

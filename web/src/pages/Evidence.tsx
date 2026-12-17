@@ -22,7 +22,8 @@ export default function Evidence() {
   const [sp, setSp] = useSearchParams()
   const nav = useNavigate()
   const [q, setQ] = useState(sp.get('q') ?? '')
-  const split = sp.get('split') ?? '', verdict = sp.get('verdict') ?? '', source = sp.get('source') ?? '', page = Number(sp.get('page') ?? 1)
+  // No split chosen: open on Test · known sources, where recorded A/B answers exist ('all' = every split; a text search defaults to all).
+  const splitSel = sp.get('split') ?? (sp.get('q') ? 'all' : 'test_id'), split = splitSel === 'all' ? '' : splitSel, verdict = sp.get('verdict') ?? '', source = sp.get('source') ?? '', page = Number(sp.get('page') ?? 1)
   const set = (k: string, v: string) => { const n = new URLSearchParams(sp); if (v) n.set(k, v); else n.delete(k); if (k !== 'page') n.delete('page'); setSp(n, { replace: true }) }
   useEffect(() => { const t = setTimeout(() => { if ((sp.get('q') ?? '') !== q) set('q', q) }, 300); return () => clearTimeout(t) }, [q]) // eslint-disable-line
   const qs = new URLSearchParams({ page: String(page), page_size: '20' })
@@ -50,14 +51,15 @@ export default function Evidence() {
           <div className="space-y-3 border-b border-line/70 p-4">
             <div className="relative"><Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-ink-3" />
               <input aria-label="Search windows" value={q} onChange={e => setQ(e.target.value)} placeholder="Search text, IP, process, window id…" className="input !py-1.5 pl-8 text-xs" /></div>
-            <div className="grid grid-cols-3 gap-2">
-              <Select label="Split" value={split} onChange={v => set('split', v)} options={[{ value: '', label: 'All' }, ...['train', 'dev', 'test_id', 'test_ood'].map(s => ({ value: s, label: splitLabel(s) }))]} />
+            <div className="grid grid-cols-[1.5fr_1fr_1fr] gap-2">
+              <Select label="Split" value={splitSel} onChange={v => set('split', v)} options={[{ value: 'all', label: 'All' }, ...['train', 'dev', 'test_id', 'test_ood'].map(s => ({ value: s, label: splitLabel(s).replace(' sources', '') }))]} />
               <Select label="Label" value={verdict} onChange={v => set('verdict', v)} options={[{ value: '', label: 'All' }, { value: 'malicious', label: 'Malicious' }, { value: 'insufficient_evidence', label: 'Insufficient' }, { value: 'benign', label: 'Benign' }]} />
               <Select label="Source" value={source} onChange={v => set('source', v)} options={[{ value: '', label: 'All' }, ...(sources.data?.sources_all_lines ?? []).map(s => ({ value: s.source, label: s.source }))]} />
             </div>
             {resultSplits.length > 0 && <div className="grid grid-cols-2 gap-2 border-t border-line/60 pt-3">
               <Select label="Model answer of" value={arm} onChange={v => set('arm', v)} options={[{ value: '', label: 'Any (off)' }, ...[...new Set(results.data!.map(r => r.arm))].map(a => ({ value: a, label: `Arm ${a}` }))]} />
               <Select label="Outcome" value={outcome} onChange={v => set('outcome', v)} options={[{ value: '', label: 'Any (off)' }, { value: 'correct', label: 'Correct' }, { value: 'wrong', label: 'Wrong' }, { value: 'invalid', label: 'Invalid output' }, { value: 'disagree', label: 'A and B disagree' }]} />
+              {!modelMode && <p className="col-span-2 text-[11px] text-ink-3">Recorded A and B answers exist for {resultSplits.map(splitLabel).join(', ')}; training windows have none.</p>}
               {modelMode && <p className="col-span-2 text-[11px] text-ink-3">Filtering recorded model answers on {splitLabel(rsplit)}; text and source filters are off.</p>}
             </div>}
           </div>
