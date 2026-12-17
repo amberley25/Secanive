@@ -27,14 +27,14 @@ export function Card({ title, subtitle, actions, children, className, provenance
 export type Provenance = 'real' | 'demo' | 'pending' | 'sample'
 const PROV: Record<Provenance, { label: string; cls: string; icon: ReactNode; tip: string }> = {
   real: { label: 'Real data', cls: 'text-cyan border-cyan/30 bg-cyan/10', icon: <CheckCircle2 size={12} />, tip: 'Computed live from committed project files.' },
-  demo: { label: 'Demo', cls: 'text-violet border-violet/35 bg-violet/10', icon: <FlaskConical size={12} />, tip: 'Rule-based demo analyzer. Not a model prediction.' },
+  demo: { label: 'Demo', cls: 'text-demo border-demo/35 bg-demo/10', icon: <FlaskConical size={12} />, tip: 'Rule-based demo analyzer. Not a model prediction.' },
   pending: { label: 'Pending', cls: 'text-pending border-pending/30 bg-pending/10', icon: <CircleDashed size={12} />, tip: 'Not available until the experiment runs.' },
   sample: { label: 'Sample data', cls: 'text-ins border-ins/35 bg-ins/10', icon: <AlertTriangle size={12} />, tip: 'Illustrative placeholder values. Not results.' },
 }
 export function ProvenanceBadge({ kind, className }: { kind: Provenance; className?: string }) {
   const p = PROV[kind]
   return (
-    <span title={p.tip} className={clsx('inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10.5px] font-semibold uppercase tracking-wide', p.cls, className)}>
+    <span title={p.tip} className={clsx('inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide', p.cls, className)}>
       {p.icon}{p.label}
     </span>
   )
@@ -45,7 +45,7 @@ const VCLS: Record<Verdict, string> = {
   insufficient_evidence: 'text-ins bg-ins/10 border-ins/30',
   benign: 'text-ben bg-ben/10 border-ben/30',
 }
-export const VERDICT_COLOR: Record<Verdict, string> = { malicious: '#f26b6e', insufficient_evidence: '#e3a33b', benign: '#2fc6a1' }
+export const VERDICT_COLOR: Record<Verdict, string> = { malicious: '#e5534b', insufficient_evidence: '#d4a72c', benign: '#46b98a' }
 export function VerdictIcon({ v, size = 14 }: { v: Verdict; size?: number }) {
   return v === 'malicious' ? <ShieldAlert size={size} /> : v === 'benign' ? <ShieldCheck size={size} /> : <ShieldQuestion size={size} />
 }
@@ -63,7 +63,7 @@ export function StatusPill({ status }: { status: string }) {
     planned: 'text-blue bg-blue/10 border-blue/30', pending: 'text-pending bg-pending/10 border-pending/30',
     pending_evaluation: 'text-blue bg-blue/10 border-blue/30', not_trained: 'text-pending bg-pending/10 border-pending/30',
     not_deployed: 'text-pending bg-pending/10 border-pending/30', blocked: 'text-ins bg-ins/10 border-ins/30',
-    demo: 'text-violet bg-violet/10 border-violet/30', running: 'text-cyan bg-cyan/10 border-cyan/30',
+    demo: 'text-demo bg-demo/10 border-demo/30', running: 'text-cyan bg-cyan/10 border-cyan/30',
     failed: 'text-mal bg-mal/10 border-mal/30', rejected: 'text-mal bg-mal/10 border-mal/30', evaluated: 'text-ben bg-ben/10 border-ben/30',
     evaluation_running: 'text-cyan bg-cyan/10 border-cyan/30', training_running: 'text-cyan bg-cyan/10 border-cyan/30', not_run: 'text-pending bg-pending/10 border-pending/30', mismatch: 'text-mal bg-mal/10 border-mal/30', missing: 'text-ins bg-ins/10 border-ins/30',
   }
@@ -152,7 +152,7 @@ export function CopyButton({ text, label }: { text: string; label?: string }) {
 
 export function Code({ children, className }: { children: string; className?: string }) {
   return (
-    <div className={clsx('group relative rounded-lg border border-line bg-[#060a14] ', className)}>
+    <div className={clsx('group relative rounded-lg border border-line bg-[#0a0c0f] ', className)}>
       <pre className="mono overflow-x-auto whitespace-pre-wrap break-words p-3 pr-9 leading-relaxed text-ink-2">{children}</pre>
       <div className="absolute right-1.5 top-1.5 opacity-60 group-hover:opacity-100"><CopyButton text={children} /></div>
     </div>
@@ -173,11 +173,11 @@ export function PageHeader({ title, desc, actions, eyebrow }: { title: string; d
 }
 
 export function Notice({ kind = 'info', children, title }: { kind?: 'info' | 'demo' | 'warn' | 'pending'; children: ReactNode; title?: string }) {
-  const cls = { info: 'border-blue/30 bg-blue/5', demo: 'border-violet/35 bg-violet/[0.06]', warn: 'border-ins/35 bg-ins/[0.06]', pending: 'border-pending/30 bg-pending/[0.06]' }[kind]
-  const ic = { info: 'text-blue', demo: 'text-violet', warn: 'text-ins', pending: 'text-pending' }[kind]
+  const cls = { info: 'border-blue/30 bg-blue/5', demo: 'border-demo/35 bg-demo/[0.06]', warn: 'border-ins/35 bg-ins/[0.06]', pending: 'border-pending/30 bg-pending/[0.06]' }[kind]
+  const ic = { info: 'text-blue', demo: 'text-demo', warn: 'text-ins', pending: 'text-pending' }[kind]
   const Icon = kind === 'demo' ? FlaskConical : kind === 'pending' ? CircleDashed : AlertTriangle
   return (
-    <div className={clsx('flex gap-3 rounded-lg border px-4 py-3 text-sm', cls)}>
+    <div className={clsx('flex gap-3 rounded-md border px-4 py-3 text-sm', cls)}>
       <Icon size={16} className={clsx('mt-0.5 shrink-0', ic)} />
       <div className="text-ink-2">{title && <span className="font-medium text-ink">{title} </span>}{children}</div>
     </div>

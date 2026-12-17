@@ -2,8 +2,8 @@ import clsx from 'clsx'
 import type { Indicator, LineInfo, Redaction } from '../lib/types'
 
 const IND_CLS: Record<string, string> = {
-  ipv4: 'text-cyan', email: 'text-blue', sha256: 'text-ink-3', md5: 'text-ink-3', windows_path: 'text-[#9887ef]', unix_path: 'text-[#9887ef]',
-  process: 'text-[#e76624]', user: 'text-[#e24d8b]', event_id: 'text-blue', port: 'text-cyan', mitre_technique: 'text-ins',
+  ipv4: 'text-cyan', email: 'text-blue', sha256: 'text-ink-3', md5: 'text-ink-3', windows_path: 'text-ink', unix_path: 'text-ink',
+  process: 'text-ink', user: 'text-ink', event_id: 'text-blue', port: 'text-cyan', mitre_technique: 'text-ins',
 }
 
 type Span = { start: number; end: number; kind: 'ind' | 'red'; ind?: Indicator; red?: Redaction }
@@ -39,7 +39,7 @@ export function LogLine({ line, highlight = true, onPick }: { line: LineInfo; hi
 }
 
 export function LogView({ lines, onPick }: { lines: LineInfo[]; onPick?: (n: number) => void }) {
-  return <div className="overflow-hidden rounded-lg border border-line bg-[#060a14] py-1">{lines.map(l => <LogLine key={l.n} line={l} onPick={onPick} />)}</div>
+  return <div className="overflow-hidden rounded-lg border border-line bg-[#0a0c0f] py-1">{lines.map(l => <LogLine key={l.n} line={l} onPick={onPick} />)}</div>
 }
 
 export function IndicatorChips({ lines }: { lines: LineInfo[] }) {

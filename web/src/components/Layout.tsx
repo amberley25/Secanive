@@ -27,11 +27,11 @@ export const NAV = [
 function Brand() {
   return (
     <div className="flex items-center gap-2.5 px-2">
-      <div className="grid h-8 w-8 place-items-center rounded-lg bg-gradient-to-br from-violet to-cyan shadow-[0_0_24px_-4px_rgb(139_124_246/0.7)]">
-        <ShieldHalf size={17} className="text-bg" strokeWidth={2.4} />
+      <div className="grid h-8 w-8 place-items-center rounded-md border border-line-strong bg-surface-2 text-violet">
+        <ShieldHalf size={17} strokeWidth={2.2} />
       </div>
       <div className="leading-tight">
-        <div className="text-[15px] font-semibold tracking-tight">Sentinel<span className="bg-gradient-to-r from-violet to-cyan bg-clip-text text-transparent">AI</span></div>
+        <div className="text-[15px] font-semibold tracking-tight">Sentinel<span className="text-violet">AI</span></div>
         <div className="text-[10.5px] text-ink-3">Evidence-aware triage</div>
       </div>
     </div>
@@ -52,9 +52,9 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
                 <li key={it.to}>
                   <NavLink to={it.to} end={it.to === '/'} onClick={onNavigate}
                     className={({ isActive }) => clsx('focus-ring group relative flex items-center gap-3 rounded-lg px-3 py-2 text-[13.5px] transition',
-                      isActive ? 'bg-gradient-to-r from-violet/15 to-transparent text-ink' : 'text-ink-2 hover:bg-surface-2 hover:text-ink')}>
+                      isActive ? 'bg-surface-2 text-ink' : 'text-ink-2 hover:bg-surface-2 hover:text-ink')}>
                     {({ isActive }) => (<>
-                      {isActive && <span className="absolute inset-y-1.5 left-0 w-[3px] rounded-full bg-gradient-to-b from-violet to-cyan" />}
+                      {isActive && <span className="absolute inset-y-1.5 left-0 w-[3px] rounded-full bg-violet" />}
                       <it.icon size={16} className={isActive ? 'text-violet' : 'text-ink-3 group-hover:text-ink-2'} />{it.label}
                     </>)}
                   </NavLink>
@@ -66,7 +66,7 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
       </div>
       <div className="rounded-lg border border-line bg-surface-2/60 p-3 text-xs">
         <div className="flex items-center gap-2 font-medium text-ink">
-          <span className={clsx('h-2 w-2 rounded-full', status.error ? 'bg-mal' : status.data ? 'bg-ben shadow-[0_0_8px] shadow-ben' : 'bg-pending')} />
+          <span className={clsx('h-2 w-2 rounded-full', status.error ? 'bg-mal' : status.data ? 'bg-ben' : 'bg-pending')} />
           {status.error ? 'API offline' : status.data ? 'API connected' : 'Connecting…'}
         </div>
         <p className="mt-1 leading-relaxed text-ink-3">Live analyzer: <span className="text-violet">{status.data?.live_model.state === 'ready' ? `model (arm ${status.data.live_model.arm})` : 'demo rules'}</span>. Training disabled. {(() => { const t = (status.data?.recorded_predictions ?? []).filter(r => r.split !== 'dev'); return t.length ? `Recorded model results: ${[...new Set(t.map(r => r.arm))].join(', ')}.` : 'Model results pending.' })()}</p>
@@ -127,7 +127,7 @@ export default function Layout() {
   useEffect(() => { setMobile(false); window.scrollTo?.({ top: 0 }) }, [loc.pathname])
   return (
     <div className="flex min-h-full">
-      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 border-r border-line bg-surface-1/60 backdrop-blur lg:block"><Sidebar /></aside>
+      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 border-r border-line bg-surface-1 lg:block"><Sidebar /></aside>
       {mobile && (
         <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true">
           <div className="absolute inset-0 bg-black/60" onClick={() => setMobile(false)} />
@@ -138,11 +138,11 @@ export default function Layout() {
         </div>
       )}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-40 flex items-center gap-3 border-b border-line bg-bg/80 px-4 py-3 backdrop-blur-md md:px-8">
+        <header className="sticky top-0 z-40 flex items-center gap-3 border-b border-line bg-bg px-4 py-3 md:px-8">
           <button className="rounded-lg p-1.5 text-ink-2 hover:bg-surface-2 lg:hidden" aria-label="Open menu" onClick={() => setMobile(true)}><Menu size={19} /></button>
           <GlobalSearch />
           <div className="ml-auto hidden items-center gap-2 md:flex">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-violet/35 bg-violet/10 px-2.5 py-1 text-[11px] font-medium text-violet"><FlaskConical size={12} />Pasted logs: demo rules unless a model is loaded</span>
+            <span className="inline-flex items-center gap-1.5 rounded border border-demo/35 bg-demo/10 px-2.5 py-1 text-[11px] font-medium text-demo"><FlaskConical size={12} />Pasted logs: demo rules unless a model is loaded</span>
             <span className="rounded-full border border-line bg-surface-2 px-2.5 py-1 text-[11px] text-ink-3">dataset v1-frozen</span>
           </div>
           <div className="ml-auto md:ml-0"><AccountButton /></div>

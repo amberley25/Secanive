@@ -38,8 +38,7 @@ export default function Datasets() {
         desc="Where the SentinelAI dataset comes from, where every file lives, how it was split and audited, and how to rebuild it byte-for-byte." />
       <Async state={summary} rows={6}>{s => <>
         <div className="card fade-in relative overflow-hidden p-6">
-          <div className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-violet/10 blur-3xl" />
-          <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
+                    <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2"><Database size={18} className="text-violet" /><h2 className="text-lg font-semibold">{s.name}</h2><ProvenanceBadge kind="real" /></div>
               <p className="mt-1 text-sm text-ink-2">Initial dataset: <span className="text-ink">{s.upstream.name}</span> · licence {s.upstream.license} · <span className="text-ins">synthetic telemetry</span>, no real-world SOC data</p>

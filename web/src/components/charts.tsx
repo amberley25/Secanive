@@ -3,14 +3,14 @@ import { Bar, BarChart, CartesianGrid, Cell, Legend, Line, LineChart, Pie, PieCh
 
 // Dark-mode categorical slots (validated reference palette, dark steps). Fixed order, never cycled.
 export const SERIES = ['#338ced', '#e76624', '#00a888', '#d28e05', '#e24d8b', '#0aac23', '#9887ef', '#eb6263']
-export const ARM_COLOR: Record<string, string> = { A: '#7c8aa8', B: '#338ced', C: '#9887ef' }
-const AXIS = { stroke: '#2a3757', tick: { fill: '#6b7894', fontSize: 11 }, tickLine: false }
-const GRID = <CartesianGrid stroke="#1c2741" strokeDasharray="0" vertical={false} />
+export const ARM_COLOR: Record<string, string> = { A: '#8a93a3', B: '#6d9eeb', C: '#9887ef' }
+const AXIS = { stroke: '#323a47', tick: { fill: '#717b8c', fontSize: 11 }, tickLine: false }
+const GRID = <CartesianGrid stroke="#242a34" strokeDasharray="0" vertical={false} />
 
 export function ChartTooltip({ active, payload, label, unit }: { active?: boolean; payload?: { name: string; value: number; color: string; payload?: Record<string, unknown> }[]; label?: string | number; unit?: string }) {
   if (!active || !payload?.length) return null
   return (
-    <div className="rounded-lg border border-line-strong bg-surface-2/95 px-3 py-2 text-xs shadow-xl backdrop-blur">
+    <div className="rounded-md border border-line-strong bg-surface-2 px-3 py-2 text-xs shadow-lg">
       {label !== undefined && <div className="mb-1 font-medium text-ink">{label}</div>}
       {payload.map(p => (
         <div key={p.name} className="flex items-center gap-2 text-ink-2">
@@ -22,15 +22,15 @@ export function ChartTooltip({ active, payload, label, unit }: { active?: boolea
   )
 }
 
-const legend = <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12, color: '#a3aec4', paddingTop: 8 }} />
+const legend = <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12, color: '#a7afbd', paddingTop: 8 }} />
 
 export function HBar({ data, x, y, color = SERIES[0], height = 260, colors, unit }: { data: object[]; x: string; y: string; color?: string; height?: number; colors?: string[]; unit?: string }) {
   return (
     <ResponsiveContainer width="100%" height={height}>
       <BarChart data={data} layout="vertical" margin={{ left: 4, right: 24, top: 4, bottom: 4 }} barCategoryGap={6}>
-        <CartesianGrid stroke="#1c2741" horizontal={false} />
+        <CartesianGrid stroke="#242a34" horizontal={false} />
         <XAxis type="number" {...AXIS} allowDecimals={false} />
-        <YAxis type="category" dataKey={y} {...AXIS} width={150} tick={{ fill: '#a3aec4', fontSize: 11.5 }} />
+        <YAxis type="category" dataKey={y} {...AXIS} width={150} tick={{ fill: '#a7afbd', fontSize: 11.5 }} />
         <Tooltip cursor={{ fill: 'rgb(255 255 255 / 0.03)' }} content={<ChartTooltip unit={unit} />} />
         <Bar dataKey={x} name={String(x)} fill={color} radius={[0, 4, 4, 0]} maxBarSize={18}>
           {colors && data.map((_, i) => <Cell key={i} fill={colors[i % colors.length]} />)}
@@ -44,13 +44,13 @@ export function StackedBar({ data, x, series, height = 280, horizontal }: { data
   return (
     <ResponsiveContainer width="100%" height={height}>
       <BarChart data={data} layout={horizontal ? 'vertical' : 'horizontal'} margin={{ left: 4, right: 16, top: 8, bottom: 4 }} barCategoryGap="22%">
-        {horizontal ? <CartesianGrid stroke="#1c2741" horizontal={false} /> : GRID}
+        {horizontal ? <CartesianGrid stroke="#242a34" horizontal={false} /> : GRID}
         {horizontal ? <XAxis type="number" {...AXIS} /> : <XAxis dataKey={x} {...AXIS} />}
-        {horizontal ? <YAxis type="category" dataKey={x} {...AXIS} width={170} tick={{ fill: '#a3aec4', fontSize: 11.5 }} /> : <YAxis {...AXIS} allowDecimals={false} />}
+        {horizontal ? <YAxis type="category" dataKey={x} {...AXIS} width={170} tick={{ fill: '#a7afbd', fontSize: 11.5 }} /> : <YAxis {...AXIS} allowDecimals={false} />}
         <Tooltip cursor={{ fill: 'rgb(255 255 255 / 0.03)' }} content={<ChartTooltip />} />
         {legend}
         {series.map((s, i) => (
-          <Bar key={s.key} dataKey={s.key} name={s.name} stackId="a" fill={s.color} stroke="#0b1121" strokeWidth={1}
+          <Bar key={s.key} dataKey={s.key} name={s.name} stackId="a" fill={s.color} stroke="#12151b" strokeWidth={1}
             radius={i === series.length - 1 ? (horizontal ? [0, 4, 4, 0] : [4, 4, 0, 0]) : 0} maxBarSize={horizontal ? 18 : 48} />
         ))}
       </BarChart>
@@ -83,7 +83,7 @@ export function Trend({ data, x, series, height = 260, area, domain }: { data: o
         {GRID}
         <XAxis dataKey={x} {...AXIS} minTickGap={24} />
         <YAxis {...AXIS} allowDecimals={false} domain={domain} />
-        <Tooltip content={<ChartTooltip />} cursor={{ stroke: '#2a3757' }} />
+        <Tooltip content={<ChartTooltip />} cursor={{ stroke: '#323a47' }} />
         {legend}
         {series.map(s => <Area key={s.key} type="monotone" dataKey={s.key} name={s.name} stroke={s.color} strokeWidth={2} fill={`url(#g-${s.key})`} stackId="1" />)}
       </AreaChart>
@@ -95,7 +95,7 @@ export function Trend({ data, x, series, height = 260, area, domain }: { data: o
         {GRID}
         <XAxis dataKey={x} {...AXIS} minTickGap={24} />
         <YAxis {...AXIS} domain={domain} />
-        <Tooltip content={<ChartTooltip />} cursor={{ stroke: '#2a3757' }} />
+        <Tooltip content={<ChartTooltip />} cursor={{ stroke: '#323a47' }} />
         {legend}
         {series.map(s => <Line key={s.key} type="monotone" dataKey={s.key} name={s.name} stroke={s.color} strokeWidth={2} strokeDasharray={s.dashed ? '5 4' : undefined} dot={{ r: 3, strokeWidth: 0, fill: s.color }} activeDot={{ r: 5 }} />)}
       </LineChart>
@@ -110,7 +110,7 @@ export function Donut({ data, height = 220, center }: { data: { name: string; va
       <div className="relative w-full max-w-[240px]" style={{ height }}>
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
-            <Pie data={data} dataKey="value" nameKey="name" innerRadius="68%" outerRadius="94%" paddingAngle={2} stroke="#0b1121" strokeWidth={2}>
+            <Pie data={data} dataKey="value" nameKey="name" innerRadius="68%" outerRadius="94%" paddingAngle={2} stroke="#12151b" strokeWidth={2}>
               {data.map(d => <Cell key={d.name} fill={d.color} />)}
             </Pie>
             <Tooltip content={<ChartTooltip />} />
@@ -151,7 +151,7 @@ export function Confusion({ labels, matrix, sample, cols }: { labels: string[]; 
                 const a = v / max
                 return (
                   <td key={j} title={`${labels[i]} → ${colLabels[j]}: ${v}`} className="h-14 w-20 rounded-md text-center font-semibold tabular-nums"
-                    style={{ background: `rgb(${labels[i] === colLabels[j] ? "51 140 237" : "235 98 99"} / ${0.08 + a * 0.6})`, color: a > 0.55 ? '#fff' : '#a3aec4', outline: sample ? '1px dashed #e3a33b55' : undefined }}>
+                    style={{ background: `rgb(${labels[i] === colLabels[j] ? "109 158 235" : "229 83 75"} / ${0.08 + a * 0.6})`, color: a > 0.55 ? '#fff' : '#a7afbd', outline: sample ? '1px dashed #e3a33b55' : undefined }}>
                     {v}
                   </td>
                 )

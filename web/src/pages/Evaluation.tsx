@@ -49,7 +49,7 @@ function Pending({ e }: { e: Ev }) {
           <p className="mt-2 text-[11px] leading-relaxed text-ink-3">{m.desc}</p>
         </div>))}
     </div>
-    <label className="mt-6 inline-flex cursor-pointer items-center gap-2 text-xs text-ink-2"><input type="checkbox" checked={preview} onChange={x => setPreview(x.target.checked)} className="accent-[#e3a33b]" />Preview layouts with sample data</label>
+    <label className="mt-6 inline-flex cursor-pointer items-center gap-2 text-xs text-ink-2"><input type="checkbox" checked={preview} onChange={x => setPreview(x.target.checked)} className="accent-[#d4a72c]" />Preview layouts with sample data</label>
     <div className="mt-3 grid gap-6 xl:grid-cols-2">
       <Card title="Metric comparison by arm" provenance={preview ? 'sample' : 'pending'}>
         {preview ? <SampleFrame><GroupedBar data={SAMPLE_METRICS} x="metric" series={SAMPLE_ARMS} domain={[0, 1]} /></SampleFrame>

@@ -25,14 +25,14 @@ export default function Overview() {
   return (
     <>
       <PageHeader eyebrow="Security operations" title="Overview"
-        desc="Security events analysed by SentinelAI, the threat mix in the evaluation corpus, and where the adaptive-training experiment stands."
+        desc={<>SentinelAI classifies a window of security log lines as <b className="text-mal">malicious</b>, <b className="text-ben">benign</b> or <b className="text-ins">insufficient evidence</b>, cites the exact lines behind each decision, and says what is missing when the logs cannot decide. Research prototype on synthetic data; not a production security product.</>}
         actions={<Link to="/analyze" className="btn-primary"><Activity size={15} />Analyze events</Link>} />
       {s.error && <ErrorState error={s.error} onRetry={s.reload} />}
       {!d && !s.error && <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">{Array.from({ length: 4 }).map((_, i) => <div key={i} className="card p-4"><LoadingBlock rows={3} /></div>)}</div>}
       {d && <>
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
           <Stat label="Security events (windows)" value={fmt(d.dataset.windows)} sub={`${fmt(d.dataset.lines)} log lines`} accent="violet" icon={<Database size={16} />} provenance="real" />
-          <Stat label="Suspicious" value={fmt(d.dataset.verdicts.malicious)} sub={`${pct(d.dataset.verdicts.malicious, d.dataset.windows)} of windows`} accent="mal" icon={<ShieldAlert size={16} />} provenance="real" />
+          <Stat label="Malicious" value={fmt(d.dataset.verdicts.malicious)} sub={`${pct(d.dataset.verdicts.malicious, d.dataset.windows)} of windows`} accent="mal" icon={<ShieldAlert size={16} />} provenance="real" />
           <Stat label="Benign" value={fmt(d.dataset.verdicts.benign)} sub={`${pct(d.dataset.verdicts.benign, d.dataset.windows)} of windows`} accent="ben" icon={<ShieldCheck size={16} />} provenance="real" />
           <Stat label="Insufficient evidence" value={fmt(d.dataset.verdicts.insufficient_evidence)} sub={`${pct(d.dataset.verdicts.insufficient_evidence, d.dataset.windows)} of windows`} accent="ins" icon={<ShieldQuestion size={16} />} provenance="real" />
         </div>
@@ -69,11 +69,13 @@ export default function Overview() {
               {d.models.map(m => (
                 <li key={m.id} className="flex items-center gap-3">
                   <span className="grid h-8 w-8 place-items-center rounded-lg bg-surface-3 text-xs font-semibold text-ink-2">{m.arm}</span>
-                  <div className="min-w-0 flex-1"><div className="truncate text-sm text-ink">{m.name}</div><div className="text-xs text-ink-3">Macro-F1: known {m.macro_f1.test_id != null ? m.macro_f1.test_id.toFixed(3) : '—'} · unseen {m.macro_f1.test_ood != null ? m.macro_f1.test_ood.toFixed(3) : '—'}</div></div>
+                  <div className="min-w-0 flex-1"><div className="text-sm leading-snug text-ink">{m.name}</div><div className="text-xs text-ink-3">Macro-F1: known {m.macro_f1.test_id != null ? m.macro_f1.test_id.toFixed(3) : '—'} · unseen {m.macro_f1.test_ood != null ? m.macro_f1.test_ood.toFixed(3) : '—'}</div></div>
                   <StatusPill status={m.status} />
                 </li>))}
             </ul>
-            <p className="mt-4 text-xs leading-relaxed text-ink-3">{d.evaluation.has_results ? 'Measured on the frozen test sets and re-scored by this app.' : 'No scores are shown until an evaluation run writes results.'} <Link to="/evaluation" className="text-violet">Evaluation</Link></p>
+            {(() => { const u = d.evaluation.by_family?.test_ood?.summary?.B; return u && u.unseen_malicious_n > 0 && u.unseen_malicious_detected / u.unseen_malicious_n < 0.5
+              ? <p className="mt-4 rounded-md border border-ins/35 bg-ins/[0.06] px-3 py-2 text-xs leading-relaxed text-ink-2"><b className="text-ink">Limitation:</b> the fine-tuned model detected {u.unseen_malicious_detected} of {u.unseen_malicious_n} attacks from families it never saw in training (unseen sources).</p> : null })()}
+            <p className="mt-3 text-xs leading-relaxed text-ink-3">{d.evaluation.has_results ? 'Measured on the frozen test sets and re-scored by this app.' : 'No scores are shown until an evaluation run writes results.'} <Link to="/evaluation" className="text-violet">Evaluation</Link></p>
           </Card>
         </div>
 
