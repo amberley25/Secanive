@@ -22,7 +22,7 @@ Branch: `claude/project-thread-t0qjv9`. Website work: PR #1 (`claude/project-thr
 
 ## Application
 
-Recorded predictions plus labelled demo; live model only if SENTINEL_MODEL is set on the server; no hosted endpoint. Built on PR #1 (`claude/project-thread-osuclj`), which re-scores every recorded generation against `data/frozen` itself.
+Arms A and B connected on PR #1 branch `claude/project-thread-osuclj` at 17954cd (merges 72889dd). The app re-scores every arm and split from raw generations: 0 values differ from `results/summary.json` (metrics, CIs, paired deltas). Evaluation page shows per-family detection with unseen families marked and B's 0/76 and 1/320 caveat. 78 Python and 8 web tests pass. Recorded predictions only; live model only if SENTINEL_MODEL is set; no hosted endpoint. PR #1 unmerged (needs Amber).
 
 ## Adaption
 
@@ -41,6 +41,6 @@ Recorded predictions plus labelled demo; live model only if SENTINEL_MODEL is se
 
 ## Next three actions
 
-1. Website thread: load arm B predictions; demo walkthrough.
+1. Demo walkthrough (app + results).
 2. Write README, methodology, model card from real results.
 3. Security/secret scan and full test run.
